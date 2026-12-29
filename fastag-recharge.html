@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FASTag Recharge &amp; Plans — AI BUNK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased flex flex-col">
+  <header id="site-header"></header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-10 flex flex-col gap-8 animate-surface-enter">
+    <section class="glass-card rounded-2xl p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-energy-orange/35">
+      <div>
+        <span class="font-label text-label-sm text-energy-orange uppercase tracking-wider">FASTag ONLY Offers &amp; Wallet</span>
+        <h1 class="font-headline text-headline-lg text-ink-primary mt-1">FASTag Recharge &amp; Subscription Plans</h1>
+        <p class="font-body text-body-md text-ink-secondary mt-1">Monthly &amp; yearly plans apply exclusively to FASTag fuel payments (not GPay or UPI fuel payments).</p>
+      </div>
+      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-xl bg-navy-deep border border-navy-border p-4 shrink-0">
+        <div><dt class="text-[11px] text-ink-muted uppercase">Customer</dt><dd id="r-name" class="font-title text-ink-primary">Login required</dd></div>
+        <div><dt class="text-[11px] text-ink-muted uppercase">FASTag No.</dt><dd id="r-ft" class="font-mono text-mono-md text-electric-blue">—</dd></div>
+        <div><dt class="text-[11px] text-ink-muted uppercase">Vehicle</dt><dd id="r-veh" class="font-mono text-mono-md text-ink-primary">—</dd></div>
+        <div><dt class="text-[11px] text-ink-muted uppercase">Balance</dt><dd id="r-bal" class="font-mono text-mono-md text-neon-green tabular-nums">₹0.00</dd></div>
+      </dl>
+    </section>
+
+    <!-- Active Subscription Status Banner -->
+    <section id="active-sub-card" class="hidden glass-card rounded-2xl p-6 border-neon-green/50 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span class="px-2.5 py-0.5 rounded-full bg-success-container text-neon-green font-label text-label-sm uppercase">ACTIVE SUBSCRIPTION</span>
+        <h2 id="sub-title" class="font-headline text-headline-md text-ink-primary mt-1">—</h2>
+      </div>
+      <dl class="flex flex-wrap gap-6 font-mono text-mono-md">
+        <div><dt class="text-[11px] text-ink-muted uppercase">Start Date</dt><dd id="sub-start" class="text-ink-primary">—</dd></div>
+        <div><dt class="text-[11px] text-ink-muted uppercase">Expiry Date</dt><dd id="sub-expiry" class="text-solar-yellow">—</dd></div>
+        <div><dt class="text-[11px] text-ink-muted uppercase">Status</dt><dd id="sub-status" class="text-neon-green">ACTIVE</dd></div>
+      </dl>
+    </section>
+
+    <!-- 3 Plans Grid -->
+    <section id="plans-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"></section>
+
+    <!-- Recharge Checkout + History -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 glass-card rounded-2xl p-6 flex flex-col gap-4 border-electric-blue/30">
+        <h2 class="font-headline text-headline-md text-ink-primary">Recharge via UPI Gateway (Simulated)</h2>
+        <div class="rounded-xl bg-navy-deep border border-navy-border p-4 flex flex-col gap-2">
+          <span class="text-[11px] text-ink-muted uppercase">Selected Plan / Top-up</span>
+          <p id="sel-plan-title" class="font-title text-title-md text-neon-green">—</p>
+          <span class="text-[11px] text-ink-muted uppercase pt-1">Recharge UPI ID</span>
+          <p id="rc-upi" class="font-mono text-mono-md text-solar-yellow">—</p>
+          <p id="sel-plan-terms" class="font-body text-body-md text-ink-secondary pt-2 border-t border-navy-border">—</p>
+        </div>
+
+        <label class="font-label text-label-sm text-ink-secondary">Or Custom Wallet Top-Up Amount (₹)
+          <input id="custom-amt" type="number" min="100" step="100" placeholder="Enter amount" class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 font-mono text-ink-primary">
+        </label>
+
+        <label class="flex items-start gap-2.5 text-body-md text-ink-secondary cursor-pointer">
+          <input id="accept-terms" type="checkbox" class="mt-1 rounded bg-navy-deep border-navy-border text-neon-green focus:ring-neon-green">
+          <span>I agree to the plan terms, single-vehicle eligibility, fair-use rules, and safety limits (simulated UPI verification).</span>
+        </label>
+
+        <button id="btn-recharge" type="button" class="w-full py-3.5 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-lg hover:opacity-95">
+          Complete Verified Recharge
+        </button>
+      </div>
+
+      <div class="lg:col-span-7 glass-card rounded-2xl p-6 flex flex-col gap-4">
+        <h2 class="font-headline text-headline-md text-ink-primary">Recharge History</h2>
+        <div class="overflow-x-auto rounded-xl border border-navy-border">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-navy-deep border-b border-navy-border">
+              <tr>
+                <th class="px-4 py-3 font-label text-label-sm text-ink-muted uppercase">Ref ID</th>
+                <th class="px-4 py-3 font-label text-label-sm text-ink-muted uppercase">Date</th>
+                <th class="px-4 py-3 font-label text-label-sm text-ink-muted uppercase">Plan / Top-Up</th>
+                <th class="px-4 py-3 font-label text-label-sm text-ink-muted uppercase">Amount</th>
+                <th class="px-4 py-3 font-label text-label-sm text-ink-muted uppercase">Status</th>
+              </tr>
+            </thead>
+            <tbody id="rc-tbody" class="divide-y divide-navy-border/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.initHeader('recharge');
+      AIBunk.initFooter();
+      AIBunk.applySyncedLogos();
+
+      var state = AIBunk.loadState();
+      var user = AIBunk.getCurrentUser(state);
+      var selectedPlanId = new URLSearchParams(window.location.search).get('plan') || state.plans[0].id;
+
+      function getPlan(id) {
+        return state.plans.find(function (p) { return p.id === id; }) || state.plans[0];
+      }
+
+      function renderHeader() {
+        document.getElementById('r-name').textContent = user ? user.fullName : 'Login required';
+        document.getElementById('r-ft').textContent = user ? user.fastagNumber : '—';
+        document.getElementById('r-veh').textContent = user ? user.vehicleNumber : '—';
+        document.getElementById('r-bal').textContent = user ? AIBunk.formatINR(user.fastagBalance) : '₹0.00';
+        document.getElementById('rc-upi').textContent = state.fastagRechargeUpiId;
+
+        var sub = user ? AIBunk.getActiveSubscription(state, user.id) : null;
+        var card = document.getElementById('active-sub-card');
+        if (sub) {
+          card.classList.remove('hidden');
+          document.getElementById('sub-title').textContent = sub.planTitle + ' — ' + sub.benefit;
+          document.getElementById('sub-start').textContent = sub.startDate;
+          document.getElementById('sub-expiry').textContent = sub.expiryDate;
+          document.getElementById('sub-status').textContent = sub.status;
+        } else {
+          card.classList.add('hidden');
+        }
+      }
+
+      function renderPlans() {
+        var grid = document.getElementById('plans-grid');
+        grid.innerHTML = state.plans.map(function (p) {
+          var sel = p.id === selectedPlanId;
+          var accent = p.unlimited ? 'border-solar-yellow/60 neon-glow-orange' : (p.discountPerLiter >= 4 ? 'border-neon-green/50' : 'border-electric-blue/40');
+          return '<article class="glass-card rounded-2xl p-6 flex flex-col justify-between gap-5 ' + (sel ? 'border-2 ' + accent : 'border border-navy-border') + '">' +
+            '<div class="flex flex-col gap-3">' +
+              '<span class="self-start px-3 py-1 rounded-full ' + (p.unlimited ? 'bg-warning-container text-solar-yellow' : 'bg-info-container text-electric-blue') + ' font-label text-label-sm">' + AIBunk.escapeHtml(p.label) + '</span>' +
+              '<h2 class="font-mono text-mono-lg text-ink-primary tabular-nums">' + AIBunk.escapeHtml(p.title) + '</h2>' +
+              '<p class="font-headline text-headline-md ' + (p.unlimited ? 'text-solar-yellow' : 'text-neon-green') + '">' + AIBunk.escapeHtml(p.benefit) + '</p>' +
+              '<p class="font-body text-body-md text-ink-secondary">' + AIBunk.escapeHtml(p.description) + '</p>' +
+              '<p class="font-body text-[12px] text-ink-muted border-t border-navy-border pt-2">Validity: ' + AIBunk.escapeHtml(p.validityLabel) + ' • FASTag ONLY</p>' +
+            '</div>' +
+            '<button type="button" data-plan="' + AIBunk.escapeHtml(p.id) + '" class="plan-btn w-full py-2.5 rounded-full font-label text-label-lg ' +
+              (sel ? 'bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue' : 'bg-navy-elevated border border-navy-border text-ink-primary hover:border-electric-blue') + '">' +
+              (sel ? 'Selected Plan' : 'Select Plan') +
+            '</button>' +
+          '</article>';
+        }).join('');
+
+        grid.querySelectorAll('.plan-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            selectedPlanId = b.getAttribute('data-plan');
+            document.getElementById('custom-amt').value = '';
+            renderPlans();
+            renderCheckout();
+          });
+        });
+      }
+
+      function renderCheckout() {
+        var p = getPlan(selectedPlanId);
+        document.getElementById('sel-plan-title').textContent = p.title + ' — ' + p.benefit;
+        document.getElementById('sel-plan-terms').textContent = p.terms;
+      }
+
+      function renderHistory() {
+        var tbody = document.getElementById('rc-tbody');
+        var list = user ? state.recharges.filter(function (r) { return r.userId === user.id; }) : [];
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-ink-muted font-body text-body-md">No recharge history yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(function (r) {
+          return '<tr>' +
+            '<td class="px-4 py-3 font-mono text-mono-md text-electric-blue">' + AIBunk.escapeHtml(r.id) + '</td>' +
+            '<td class="px-4 py-3 font-mono text-mono-md text-ink-secondary">' + AIBunk.escapeHtml(r.dateDisplay) + '</td>' +
+            '<td class="px-4 py-3 text-ink-primary">' + AIBunk.escapeHtml(r.planTitle) + '</td>' +
+            '<td class="px-4 py-3 font-mono text-neon-green tabular-nums">' + AIBunk.formatINR(r.amount) + '</td>' +
+            '<td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-neon-green font-label text-label-sm">' + AIBunk.escapeHtml(r.status) + '</span></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      document.getElementById('btn-recharge').addEventListener('click', function () {
+        if (!user) {
+          AIBunk.showToast('Please log in first to recharge FASTag.', 'warn');
+          setTimeout(function () { window.location.href = 'login.html?next=fastag-recharge.html'; }, 700);
+          return;
+        }
+        if (!document.getElementById('accept-terms').checked) {
+          AIBunk.showToast('Please accept the plan terms and fair-use rules before purchase.', 'error');
+          return;
+        }
+        var custom = parseFloat(document.getElementById('custom-amt').value);
+        var plan = getPlan(selectedPlanId);
+        var amount = custom > 0 ? Math.round(custom * 100) / 100 : Number(plan.amount);
+        var now = new Date();
+
+        var liveUser = AIBunk.getCurrentUser(state);
+        liveUser.fastagBalance = Math.round((liveUser.fastagBalance + amount) * 100) / 100;
+
+        state.recharges.unshift({
+          id: AIBunk.generateRechargeId(state.recharges),
+          userId: liveUser.id,
+          dateDisplay: AIBunk.formatDateDisplay(now),
+          planTitle: custom > 0 ? 'Wallet Top-Up' : plan.title,
+          amount: amount,
+          upiId: state.fastagRechargeUpiId,
+          status: 'SUCCESS'
+        });
+
+        if (!(custom > 0)) {
+          state.subscriptions.forEach(function (s) {
+            if (s.userId === liveUser.id && s.status === 'ACTIVE') s.status = 'REPLACED';
+          });
+          var expiry = new Date(now.getTime() + plan.validityDays * 86400000);
+          state.subscriptions.unshift({
+            id: AIBunk.generateSubId(state.subscriptions),
+            userId: liveUser.id,
+            planId: plan.id,
+            planTitle: plan.title,
+            benefit: plan.benefit,
+            discountPerLiter: plan.discountPerLiter,
+            unlimited: plan.unlimited,
+            startDate: AIBunk.formatDateDisplay(now),
+            expiryDate: AIBunk.formatDateDisplay(expiry),
+            expiryISO: expiry.toISOString(),
+            status: 'ACTIVE'
+          });
+        }
+
+        AIBunk.saveState(state);
+        user = liveUser;
+        renderHeader();
+        renderHistory();
+        AIBunk.showToast('PAYMENT SUCCESSFUL — FASTag balance updated to ' + AIBunk.formatINR(liveUser.fastagBalance));
+      });
+
+      renderHeader();
+      renderPlans();
+      renderCheckout();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
