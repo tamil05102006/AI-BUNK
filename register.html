@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — AI BUNK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased flex flex-col">
+  <header id="site-header"></header>
+
+  <main class="flex-1 max-w-xl w-full mx-auto px-6 py-10 flex flex-col justify-center animate-surface-enter">
+    <section class="glass-card rounded-2xl p-8 flex flex-col gap-6 border-neon-green/30">
+      <div class="flex flex-col items-center text-center gap-2">
+        <span data-brand-logo="w-16 h-16"></span>
+        <h1 class="font-headline text-headline-lg text-ink-primary">Customer Registration</h1>
+        <p class="font-body text-body-md text-ink-secondary">Register with your email to link your vehicle, FASTag account &amp; digital bills.</p>
+      </div>
+
+      <form id="register-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="font-label text-label-sm text-ink-secondary sm:col-span-2">Full Name
+          <input name="fullName" type="text" required placeholder="Enter full name" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 text-ink-primary">
+        </label>
+        <label class="font-label text-label-sm text-ink-secondary">Email Address
+          <input name="email" type="email" required placeholder="you@example.com" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 text-ink-primary">
+        </label>
+        <label class="font-label text-label-sm text-ink-secondary">Mobile Number
+          <input name="mobile" type="tel" required placeholder="+91 XXXXX XXXXX" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 font-mono text-ink-primary">
+        </label>
+        <label class="font-label text-label-sm text-ink-secondary sm:col-span-2">Vehicle Number
+          <input name="vehicleNumber" type="text" required placeholder="TN XX XX XXXX" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 font-mono uppercase text-ink-primary">
+        </label>
+        <label class="font-label text-label-sm text-ink-secondary">Password (min 8 chars)
+          <input name="password" type="password" minlength="8" required placeholder="Create password" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 text-ink-primary">
+        </label>
+        <label class="font-label text-label-sm text-ink-secondary">Confirm Password
+          <input name="confirmPassword" type="password" minlength="8" required placeholder="Confirm password" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 text-ink-primary">
+        </label>
+
+        <div class="sm:col-span-2 pt-2">
+          <button type="submit" class="w-full py-3 rounded-full bg-gradient-to-r from-neon-green to-electric-blue text-on-neon-green font-label text-label-lg hover:opacity-95 transition-opacity">
+            Create Account &amp; Verify Email
+          </button>
+        </div>
+      </form>
+
+      <!-- Simulated OTP Verification Box -->
+      <form id="otp-form" class="hidden rounded-xl bg-navy-deep border border-solar-yellow/40 p-5 flex flex-col gap-3">
+        <p class="font-body text-body-md text-solar-yellow">Simulated Email Verification OTP: <strong id="otp-preview" class="font-mono text-ink-primary"></strong></p>
+        <p class="font-body text-body-md text-ink-secondary">In production, this code is sent via SMTP / email verification link.</p>
+        <input id="otp-input" type="text" maxlength="6" placeholder="Enter 6-digit OTP" class="rounded-lg border border-navy-border bg-navy-surface px-4 py-2 font-mono text-ink-primary">
+        <button type="submit" class="py-2.5 rounded-full bg-solar-yellow text-on-solar-yellow font-label text-label-lg">Verify &amp; Continue</button>
+      </form>
+
+      <div class="border-t border-navy-border pt-4 text-center font-body text-body-md text-ink-secondary">
+        Already have an account?
+        <a href="login.html" class="text-electric-blue font-semibold hover:underline ml-1">Login here</a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.initHeader('');
+      AIBunk.initFooter();
+      AIBunk.applySyncedLogos();
+
+      var pendingUser = null;
+      var generatedOtp = '';
+
+      document.getElementById('register-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var f = e.target;
+        var email = f.elements.email.value.trim().toLowerCase();
+        var pw = f.elements.password.value;
+        var cpw = f.elements.confirmPassword.value;
+        if (pw !== cpw) {
+          AIBunk.showToast('Passwords do not match.', 'error');
+          return;
+        }
+        var state = AIBunk.loadState();
+        if (state.users.some(function (u) { return u.email === email; })) {
+          AIBunk.showToast('That email is already registered.', 'error');
+          return;
+        }
+        var hash = await AIBunk.hashPassword(pw);
+        pendingUser = {
+          id: 'USR-' + Date.now(),
+          fullName: f.elements.fullName.value.trim(),
+          email: email,
+          mobile: f.elements.mobile.value.trim(),
+          vehicleNumber: f.elements.vehicleNumber.value.trim().toUpperCase(),
+          passwordHash: hash,
+          fastagNumber: 'FASTAG-' + Math.floor(1000 + Math.random() * 9000) + '-' + Math.floor(1000 + Math.random() * 9000),
+          fastagBalance: 0,
+          emailVerified: false,
+          createdAt: AIBunk.formatDateTime(new Date())
+        };
+        generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+        document.getElementById('otp-preview').textContent = generatedOtp;
+        document.getElementById('register-form').classList.add('hidden');
+        document.getElementById('otp-form').classList.remove('hidden');
+      });
+
+      document.getElementById('otp-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (document.getElementById('otp-input').value.trim() !== generatedOtp) {
+          AIBunk.showToast('Invalid OTP. Please check the code shown above.', 'error');
+          return;
+        }
+        var state = AIBunk.loadState();
+        pendingUser.emailVerified = true;
+        state.users.push(pendingUser);
+        state.currentUserId = pendingUser.id;
+        AIBunk.saveState(state);
+        AIBunk.showToast('Email verified! Welcome to AI BUNK, ' + pendingUser.fullName + '.');
+        setTimeout(function () { window.location.href = 'home.html'; }, 500);
+      });
+    })();
+  </script>
+</body>
+</html>
