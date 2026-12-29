@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Methods — AI BUNK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased flex flex-col">
+  <header id="site-header"></header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-10 flex flex-col gap-8 animate-surface-enter">
+    <section class="glass-card rounded-2xl p-7 flex flex-col md:flex-row md:items-center justify-between gap-4 border-neon-green/30">
+      <div>
+        <span class="font-label text-label-sm text-neon-green uppercase tracking-wider">Step 2 • Verified Payment</span>
+        <h1 class="font-headline text-headline-lg text-ink-primary mt-1">Choose Payment Method</h1>
+        <p class="font-body text-body-md text-ink-secondary mt-1">Payments are marked <strong>SUCCESS</strong> only after gateway/provider verification — never on QR scan or manual click alone.</p>
+      </div>
+      <div class="rounded-xl bg-navy-deep border border-navy-border px-4 py-3 text-right shrink-0">
+        <span class="font-label text-[11px] text-ink-muted block uppercase">Active Order</span>
+        <span id="pay-order-pill" class="font-mono text-mono-md text-solar-yellow tabular-nums">—</span>
+      </div>
+    </section>
+
+    <div id="login-gate-banner" class="hidden glass-card rounded-xl p-5 border-energy-orange/60 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 text-energy-orange">
+        <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+        <span class="font-body text-body-md">Sign in with your customer email account to link FASTag balance, plans &amp; receipts.</span>
+      </div>
+      <a href="login.html?next=payment-method.html" class="px-5 py-2 rounded-full bg-energy-orange text-on-energy-orange font-label text-label-sm">Customer Login</a>
+    </div>
+
+    <!-- Two Payment Method Cards -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+      <!-- A. FASTag PAYMENT -->
+      <article class="glass-card rounded-2xl p-7 border-electric-blue/35 flex flex-col justify-between gap-5">
+        <div class="flex flex-col gap-4">
+          <header class="flex items-center justify-between border-b border-navy-border pb-4 flex-wrap gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-info-container text-electric-blue flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">contactless</span>
+              </div>
+              <div>
+                <h2 class="font-headline text-headline-md text-ink-primary">A. FASTag Payment</h2>
+                <span class="font-label text-label-sm text-electric-blue uppercase">Provider Verified (Simulated)</span>
+              </div>
+            </div>
+            <span id="ft-plan-pill" class="px-3 py-1 rounded-full bg-navy-elevated border border-electric-blue/40 text-electric-blue font-label text-label-sm">No Plan</span>
+          </header>
+
+          <label class="font-label text-label-sm text-ink-secondary">Enter / Select FASTag Card Number or QR Code
+            <input id="ft-card-input" type="text" placeholder="FASTAG-XXXX-XXXX" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 font-mono text-ink-primary">
+          </label>
+
+          <dl class="grid grid-cols-2 gap-3 rounded-xl bg-navy-deep p-4 border border-navy-border">
+            <div><dt class="text-[11px] text-ink-muted uppercase">Registered Name</dt><dd id="ft-name" class="font-title text-title-md text-ink-primary">—</dd></div>
+            <div><dt class="text-[11px] text-ink-muted uppercase">FASTag Balance</dt><dd id="ft-bal" class="font-mono text-mono-md text-neon-green tabular-nums">₹0.00</dd></div>
+            <div><dt class="text-[11px] text-ink-muted uppercase">Original Amount</dt><dd id="ft-orig" class="font-mono text-mono-md text-ink-primary tabular-nums">₹0.00</dd></div>
+            <div><dt class="text-[11px] text-ink-muted uppercase">FASTag Discount</dt><dd id="ft-disc" class="font-mono text-mono-md text-neon-green tabular-nums">- ₹0.00</dd></div>
+            <div class="col-span-2 border-t border-navy-border pt-2 flex justify-between items-baseline">
+              <dt class="font-title text-title-md text-ink-primary">Final Payable Amount</dt>
+              <dd id="ft-final" class="font-mono text-mono-lg text-electric-blue tabular-nums">₹0.00</dd>
+            </div>
+          </dl>
+
+          <p id="ft-balance-alert" class="hidden rounded-lg bg-error-container border border-error px-4 py-2.5 font-label text-label-sm text-error">
+            AMOUNT NOT AVAILABLE IN YOUR FASTAG
+          </p>
+        </div>
+
+        <button id="btn-choose-fastag" type="button" class="w-full py-3.5 rounded-full bg-gradient-to-r from-electric-blue to-cyan-400 text-on-electric-blue font-label text-label-lg hover:opacity-95">
+          Review &amp; Verify FASTag Payment
+        </button>
+      </article>
+
+      <!-- B. UPI PAYMENT -->
+      <article class="glass-card rounded-2xl p-7 border-solar-yellow/35 flex flex-col justify-between gap-5">
+        <div class="flex flex-col gap-4">
+          <header class="flex items-center justify-between border-b border-navy-border pb-4 flex-wrap gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-warning-container text-solar-yellow flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">qr_code_2</span>
+              </div>
+              <div>
+                <h2 class="font-headline text-headline-md text-ink-primary">B. UPI Payment</h2>
+                <span class="font-label text-label-sm text-solar-yellow uppercase">Gateway Verified (Simulated)</span>
+              </div>
+            </div>
+            <span id="upi-offer-pill" class="px-3 py-1 rounded-full bg-success-container text-neon-green font-label text-label-sm">10% OFF (UPI ONLY)</span>
+          </header>
+
+          <!-- Bunk selector synced to registered UPI ID & Admin-uploaded QR -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="font-label text-label-sm text-ink-secondary">Location
+              <select id="upi-location" class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3 py-2 text-ink-primary"></select>
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary">Petrol Bunk
+              <select id="upi-bunk" class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3 py-2 text-ink-primary"></select>
+            </label>
+          </div>
+
+          <div class="rounded-xl bg-navy-deep border border-navy-border p-4 flex flex-col sm:flex-row items-center gap-4">
+            <div id="upi-qr-box" class="w-28 h-28 rounded-lg bg-navy-surface border border-navy-border flex items-center justify-center shrink-0 overflow-hidden text-center p-2">
+              <span class="text-[11px] text-ink-muted">No Admin QR uploaded</span>
+            </div>
+            <div class="flex-1 flex flex-col gap-1 text-center sm:text-left">
+              <span class="font-label text-[11px] text-ink-muted uppercase">Registered Bunk UPI ID</span>
+              <p id="upi-id-display" class="font-mono text-mono-md text-solar-yellow break-all">—</p>
+              <span class="font-label text-[11px] text-ink-muted mt-1">Scanning QR does NOT auto-confirm payment. Backend verification required.</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" data-app="Google Pay" class="upi-app py-2 rounded-lg border border-solar-yellow bg-navy-elevated text-ink-primary font-label text-label-sm">Google Pay</button>
+            <button type="button" data-app="PhonePe" class="upi-app py-2 rounded-lg border border-navy-border bg-navy-deep text-ink-secondary font-label text-label-sm">PhonePe</button>
+            <button type="button" data-app="Paytm" class="upi-app py-2 rounded-lg border border-navy-border bg-navy-deep text-ink-secondary font-label text-label-sm">Paytm</button>
+            <button type="button" data-app="BHIM / Other" class="upi-app py-2 rounded-lg border border-navy-border bg-navy-deep text-ink-secondary font-label text-label-sm">Other UPI</button>
+          </div>
+
+          <dl class="grid grid-cols-2 gap-3 rounded-xl bg-navy-deep p-4 border border-navy-border">
+            <div><dt class="text-[11px] text-ink-muted uppercase">Original Amount</dt><dd id="upi-orig" class="font-mono text-mono-md text-ink-primary tabular-nums">₹0.00</dd></div>
+            <div><dt id="upi-disc-label" class="text-[11px] text-neon-green uppercase">UPI Discount</dt><dd id="upi-disc" class="font-mono text-mono-md text-neon-green tabular-nums">- ₹0.00</dd></div>
+            <div class="col-span-2 border-t border-navy-border pt-2 flex justify-between items-baseline">
+              <dt class="font-title text-title-md text-ink-primary">Final Payable Amount</dt>
+              <dd id="upi-final" class="font-mono text-mono-lg text-solar-yellow tabular-nums">₹0.00</dd>
+            </div>
+          </dl>
+        </div>
+
+        <button id="btn-choose-upi" type="button" class="w-full py-3.5 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-lg hover:opacity-95">
+          Review &amp; Verify UPI Payment
+        </button>
+      </article>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.initHeader('payments');
+      AIBunk.initFooter();
+      AIBunk.applySyncedLogos();
+
+      var state = AIBunk.loadState();
+      var user = AIBunk.getCurrentUser(state);
+      if (!user) document.getElementById('login-gate-banner').classList.remove('hidden');
+
+      var locSel = document.getElementById('upi-location');
+      var bunkSel = document.getElementById('upi-bunk');
+
+      function populateLocations() {
+        locSel.innerHTML = state.locations.map(function (l) {
+          return '<option value="' + AIBunk.escapeHtml(l) + '">' + AIBunk.escapeHtml(l) + '</option>';
+        }).join('');
+        if (state.order.location) locSel.value = state.order.location;
+        populateBunks();
+      }
+
+      function populateBunks() {
+        var list = AIBunk.getBunksByLocation(state, locSel.value);
+        bunkSel.innerHTML = list.length
+          ? list.map(function (b) { return '<option value="' + AIBunk.escapeHtml(b.id) + '">' + AIBunk.escapeHtml(b.name) + '</option>'; }).join('')
+          : '<option value="">No bunks configured</option>';
+        if (list.some(function (b) { return b.id === state.order.bunkId; })) {
+          bunkSel.value = state.order.bunkId;
+        } else if (list[0]) {
+          state.order.bunkId = list[0].id;
+          state.order.location = list[0].location;
+          AIBunk.saveState(state);
+        }
+        renderAll();
+      }
+
+      function renderAll() {
+        var ft = AIBunk.computeOrderTotals(state, 'FASTag');
+        var up = AIBunk.computeOrderTotals(state, 'UPI');
+
+        document.getElementById('pay-order-pill').textContent = ft.bunk && ft.liters > 0
+          ? ft.liters.toFixed(2) + ' L ' + ft.fuelLabel + ' • ' + ft.bunk.name
+          : 'No fuel amount set';
+
+        // FASTag
+        document.getElementById('ft-plan-pill').textContent = ft.activeSub ? ft.activeSub.planTitle : 'No Active Plan';
+        document.getElementById('ft-name').textContent = user ? user.fullName : 'Login required';
+        document.getElementById('ft-bal').textContent = user ? AIBunk.formatINR(user.fastagBalance) : '₹0.00';
+        if (user) document.getElementById('ft-card-input').value = user.fastagNumber;
+        document.getElementById('ft-orig').textContent = AIBunk.formatINR(ft.originalAmount);
+        document.getElementById('ft-disc').textContent = '- ' + AIBunk.formatINR(ft.discountAmount);
+        document.getElementById('ft-final').textContent = AIBunk.formatINR(ft.finalAmount);
+
+        var lowBal = user && ft.finalAmount > 0 && user.fastagBalance < ft.finalAmount;
+        document.getElementById('ft-balance-alert').classList.toggle('hidden', !lowBal);
+
+        // UPI
+        var pct = AIBunk.getUpiDiscountPercent(state);
+        document.getElementById('upi-offer-pill').textContent = pct + '% OFF (UPI ONLY)';
+        document.getElementById('upi-disc-label').textContent = 'UPI Discount (' + pct + '%)';
+        document.getElementById('upi-id-display').textContent = up.bunk ? (up.bunk.upiId || 'Not configured') : '—';
+        document.getElementById('upi-orig').textContent = AIBunk.formatINR(up.originalAmount);
+        document.getElementById('upi-disc').textContent = '- ' + AIBunk.formatINR(up.discountAmount);
+        document.getElementById('upi-final').textContent = AIBunk.formatINR(up.finalAmount);
+
+        var qrBox = document.getElementById('upi-qr-box');
+        if (up.bunk && up.bunk.qrImageDataUrl) {
+          qrBox.innerHTML = '<img src="' + up.bunk.qrImageDataUrl + '" alt="Admin Uploaded UPI QR Code" class="w-full h-full object-contain rounded">';
+        } else {
+          qrBox.innerHTML = '<div class="flex flex-col items-center gap-1"><span class="material-symbols-outlined text-ink-muted" aria-hidden="true">qr_code_2</span><span class="text-[10px] text-ink-muted leading-tight">Admin QR not uploaded</span></div>';
+        }
+      }
+
+      locSel.addEventListener('change', function () {
+        state.order.location = locSel.value;
+        populateBunks();
+      });
+      bunkSel.addEventListener('change', function () {
+        state.order.bunkId = bunkSel.value;
+        AIBunk.saveState(state);
+        renderAll();
+      });
+
+      document.querySelectorAll('.upi-app').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.order.upiApp = btn.getAttribute('data-app');
+          AIBunk.saveState(state);
+          document.querySelectorAll('.upi-app').forEach(function (b) {
+            b.className = b === btn
+              ? 'upi-app py-2 rounded-lg border border-solar-yellow bg-navy-elevated text-ink-primary font-label text-label-sm'
+              : 'upi-app py-2 rounded-lg border border-navy-border bg-navy-deep text-ink-secondary font-label text-label-sm';
+          });
+        });
+      });
+
+      function goToSummary(method) {
+        var curUser = AIBunk.getCurrentUser(state);
+        if (!curUser) {
+          AIBunk.showToast('Please log in with your customer email first.', 'warn');
+          setTimeout(function () { window.location.href = 'login.html?next=payment-method.html'; }, 700);
+          return;
+        }
+        var totals = AIBunk.computeOrderTotals(state, method);
+        if (!totals.bunk || totals.liters <= 0) {
+          AIBunk.showToast('Select a fuel bunk and enter liters in Choose Fuel first.', 'error');
+          return;
+        }
+        if (method === 'FASTag') {
+          var card = document.getElementById('ft-card-input').value.trim();
+          if (!card) { AIBunk.showToast('Enter your FASTag number.', 'error'); return; }
+        }
+        state.order.paymentMethod = method;
+        AIBunk.saveState(state);
+        window.location.href = 'payment-summary.html';
+      }
+
+      document.getElementById('btn-choose-fastag').addEventListener('click', function () { goToSummary('FASTag'); });
+      document.getElementById('btn-choose-upi').addEventListener('click', function () { goToSummary('UPI'); });
+
+      populateLocations();
+    })();
+  </script>
+</body>
+</html>
