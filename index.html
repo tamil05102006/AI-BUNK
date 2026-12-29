@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI BUNK — Welcome to Fuel Future</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="splash-dark min-h-screen font-body antialiased flex flex-col overflow-hidden">
+  <main class="relative flex-1 min-h-screen flex flex-col items-center justify-between px-6 py-10">
+    <!-- Decorative Futuristic Rings -->
+    <div class="pointer-events-none fixed inset-0 flex items-center justify-center opacity-20" aria-hidden="true">
+      <div class="w-[460px] h-[460px] rounded-full border border-dashed border-rose-gold animate-ring-spin"></div>
+    </div>
+
+    <!-- Top Status Bar -->
+    <div class="relative z-10 w-full max-w-5xl flex items-center justify-between gap-4">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-velvet-plum/80 border border-rose-gold/40">
+        <span class="w-2 h-2 rounded-full bg-rose-gold" aria-hidden="true"></span>
+        <span class="font-mono text-mono-md text-warm-cream">SMART FUEL NETWORK</span>
+      </div>
+      <span id="splash-countdown-pill" class="px-4 py-1.5 rounded-full bg-velvet-plum/80 border border-rose-gold/30 font-mono text-mono-md text-rose-gold tabular-nums">5s</span>
+    </div>
+
+    <!-- Center Brand Focal Point -->
+    <section class="relative z-10 flex flex-col items-center text-center max-w-3xl mx-auto gap-6 animate-surface-enter">
+      <div class="relative w-36 h-36 rounded-full bg-velvet-wine/90 border-2 border-rose-gold/50 shadow-2xl flex items-center justify-center animate-fuel-drop">
+        <span data-brand-logo="w-24 h-24"></span>
+      </div>
+
+      <div class="flex flex-col items-center gap-2">
+        <h1 class="font-headline text-[56px] sm:text-[72px] leading-none font-bold brand-gradient-text-light tracking-tight">AI BUNK</h1>
+        <p class="font-label text-label-lg text-rose-gold tracking-[0.25em] uppercase">Smart Digital Fuel Management System</p>
+      </div>
+
+      <div class="px-6 py-3 rounded-full bg-velvet-plum/80 border border-rose-gold/35">
+        <p class="font-headline text-headline-md sm:text-headline-lg text-warm-cream tracking-wide">
+          WELCOME TO FUEL FUTURE – <span class="text-rose-gold">FUNCTION FASTER</span>
+        </p>
+      </div>
+
+      <a href="home.html" class="mt-2 inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-rose-gold to-soft-copper text-velvet-wine font-label text-label-lg shadow-xl hover:opacity-95 transition-opacity">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bolt</span>
+        <span>Enter Dashboard</span>
+      </a>
+    </section>
+
+    <!-- Bottom 5-Second Auto-Redirect Bar -->
+    <footer class="relative z-10 w-full max-w-md bg-velvet-wine/90 backdrop-blur-xl border border-rose-gold/35 rounded-xl p-5 flex flex-col gap-3">
+      <div class="flex items-center justify-between text-label-sm font-label">
+        <span class="text-warm-cream uppercase">Launching AI BUNK Dashboard</span>
+        <span id="splash-pct" class="font-mono text-rose-gold tabular-nums">0%</span>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-velvet-plum overflow-hidden border border-rose-gold/25">
+        <div id="splash-bar" class="h-full rounded-full bg-gradient-to-r from-warm-pearl via-rose-gold to-soft-copper transition-all duration-100" style="width: 0%;"></div>
+      </div>
+      <div class="flex items-center justify-between text-blush-pearl/80 font-body text-body-md">
+        <span id="splash-status">Loading synced logo, prices &amp; offers...</span>
+        <span id="splash-secs" class="font-mono text-rose-gold tabular-nums">5s</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.applySyncedLogos();
+      var totalMs = 5000;
+      var start = Date.now();
+      var bar = document.getElementById('splash-bar');
+      var pct = document.getElementById('splash-pct');
+      var secs = document.getElementById('splash-secs');
+      var pill = document.getElementById('splash-countdown-pill');
+      var status = document.getElementById('splash-status');
+      var msgs = [
+        'Loading synced logo, prices & offers...',
+        'Connecting fuel bunk locations...',
+        'Syncing FASTag & UPI payment modules...',
+        'Preparing digital receipt engine...',
+        'Ready! Redirecting...'
+      ];
+
+      var timer = setInterval(function () {
+        var elapsed = Date.now() - start;
+        var ratio = Math.min(1, elapsed / totalMs);
+        var rem = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
+        var idx = Math.min(msgs.length - 1, Math.floor(ratio * msgs.length));
+        bar.style.width = (ratio * 100).toFixed(1) + '%';
+        pct.textContent = Math.round(ratio * 100) + '%';
+        secs.textContent = rem + 's';
+        pill.textContent = rem + 's';
+        status.textContent = msgs[idx];
+        if (elapsed >= totalMs) {
+          clearInterval(timer);
+          window.location.href = 'home.html';
+        }
+      }, 100);
+    })();
+  </script>
+</body>
+</html>
