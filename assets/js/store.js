@@ -1,4 +1,4 @@
-/* AI BUNK — Unified State, Auth, Logo/QR Sync & Payment Verification Store */
+/* AI BUNK — Unified State, Auth, Logo/QR Sync, Payment Verification & Cross-Network Cloud Sync */
 (function (window) {
   'use strict';
 
@@ -8,6 +8,14 @@
   var VIEW_MODE_KEY = 'ai_bunk_view_mode';
   var AUTHORIZED_ADMIN_EMAIL = 'tamil05102006@gmail.com';
   var AUTHORIZED_ADMIN_HASH = '7ada0178781abac0e12b8ede05ed4611b3d3043b47ce093a13146cf09ed9a10f';
+
+  /* Supabase Cloud Sync Config (safe publishable key — never use secret/service_role key) */
+  var SUPABASE_URL = 'https://esvuhqiqlqexppbdsmig.supabase.co';
+  var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_PRTMqf_YY47QKMJ7ZNykog_uvNx7BWa';
+  var CLOUD_TABLE = 'aibunk_shared_state';
+  var CLOUD_KEYS = ['config', 'users', 'transactions', 'recharges', 'subscriptions', 'dispensing_logs', 'admin_activity_logs'];
+  var POLL_INTERVAL_MS = 5000;
+  var SUPABASE_JS_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js';
 
   var DEFAULT_PLANS = [
     {
@@ -67,6 +75,29 @@
     }
   ];
 
+  /* Cloud sync runtime state */
+  var lastLocalSnapshots = Object.create(null);
+  var remoteUpdatedAt = Object.create(null);
+  var dirtyKeys = Object.create(null);
+  var inFlightKeys = Object.create(null);
+  var syncStatus = 'connecting'; // 'connecting' | 'live' | 'syncing' | 'offline'
+  var syncListeners = [];
+  var isPulling = false;
+  var realtimeClient = null;
+  var realtimeLoaded = false;
+  var pollTimer = null;
+  var pushTimers = Object.create(null);
+  var readyResolved = false;
+  var resolveReady = null;
+  var readyPromise = new Promise(function (resolve) { resolveReady = resolve; });
+
+  function markReady() {
+    if (!readyResolved) {
+      readyResolved = true;
+      if (resolveReady) resolveReady(true);
+    }
+  }
+
   function createDefaultState() {
     var nowStr = new Date().toLocaleString('en-IN', {
       day: '2-digit', month: 'short', year: 'numeric',
@@ -79,10 +110,10 @@
         updatedAt: null
       },
       /* Separate Auth Stores */
-      admins: [],        // { id, email, passwordHash, role: 'super_admin', createdAt }
-      adminSession: null,// { adminId, email, role, loginAt }
-      users: [],         // { id, fullName, email, mobile, passwordHash, vehicleNumber, fastagNumber, fastagBalance, emailVerified, createdAt }
-      currentUserId: null,
+      admins: [],
+      adminSession: null, // per-device
+      users: [],
+      currentUserId: null, // per-device
 
       /* Configurable Locations, Bunks, Prices & Per-Bunk UPI QR */
       locations: ['Anthiyur', 'Bhavani', 'Erode'],
@@ -105,7 +136,7 @@
       offers: JSON.parse(JSON.stringify(DEFAULT_OFFERS)),
       fastagRechargeUpiId: DEFAULT_UPI_ID,
 
-      /* Active Order & Verification Session */
+      /* Active Order & Verification Session (per-device) */
       order: {
         location: 'Anthiyur',
         bunkId: 'anthiyur-tamil',
@@ -114,15 +145,68 @@
         paymentMethod: 'UPI',
         upiApp: 'Google Pay'
       },
-      activePaymentTxId: null,
+      activePaymentTxId: null, // per-device
 
-      /* Records */
-      transactions: [],      // Verified & pending/failed/cancelled/expired transactions
-      recharges: [],         // FASTag wallet recharges
-      subscriptions: [],     // Yearly unlimited subscriptions
-      dispensingLogs: [],    // Simulated dispensing telemetry logs
-      adminActivityLogs: []  // Admin audit trail
+      /* Shared Cloud Records */
+      transactions: [],
+      recharges: [],
+      subscriptions: [],
+      dispensingLogs: [],
+      adminActivityLogs: []
     };
+  }
+
+  function extractSharedMap(state) {
+    return {
+      config: {
+        adminSettings: state.adminSettings || { websiteLogoDataUrl: '', updatedAt: null },
+        locations: Array.isArray(state.locations) && state.locations.length ? state.locations : ['Anthiyur', 'Bhavani', 'Erode'],
+        bunks: Array.isArray(state.bunks) ? state.bunks : [],
+        plans: Array.isArray(state.plans) ? state.plans : JSON.parse(JSON.stringify(DEFAULT_PLANS)),
+        offers: Array.isArray(state.offers) ? state.offers : JSON.parse(JSON.stringify(DEFAULT_OFFERS)),
+        fastagRechargeUpiId: state.fastagRechargeUpiId || DEFAULT_UPI_ID
+      },
+      users: Array.isArray(state.users) ? state.users : [],
+      transactions: dedupeByKey(Array.isArray(state.transactions) ? state.transactions : [], 'id'),
+      recharges: dedupeByKey(Array.isArray(state.recharges) ? state.recharges : [], 'id'),
+      subscriptions: Array.isArray(state.subscriptions) ? state.subscriptions : [],
+      dispensing_logs: Array.isArray(state.dispensingLogs) ? state.dispensingLogs : [],
+      admin_activity_logs: Array.isArray(state.adminActivityLogs) ? state.adminActivityLogs : []
+    };
+  }
+
+  function applySharedKeyToState(state, key, payload) {
+    if (key === 'config' && payload && typeof payload === 'object') {
+      if (payload.adminSettings && typeof payload.adminSettings === 'object') {
+        state.adminSettings = Object.assign({ websiteLogoDataUrl: '', updatedAt: null }, payload.adminSettings);
+      }
+      if (Array.isArray(payload.locations) && payload.locations.length) state.locations = payload.locations;
+      if (Array.isArray(payload.bunks)) state.bunks = payload.bunks;
+      if (Array.isArray(payload.plans)) state.plans = payload.plans;
+      if (Array.isArray(payload.offers)) state.offers = payload.offers;
+      if (typeof payload.fastagRechargeUpiId === 'string' && payload.fastagRechargeUpiId) {
+        state.fastagRechargeUpiId = payload.fastagRechargeUpiId;
+      }
+    } else if (key === 'users' && Array.isArray(payload)) {
+      state.users = dedupeByKey(payload, 'id');
+    } else if (key === 'transactions' && Array.isArray(payload)) {
+      state.transactions = dedupeByKey(payload, 'id');
+    } else if (key === 'recharges' && Array.isArray(payload)) {
+      state.recharges = dedupeByKey(payload, 'id');
+    } else if (key === 'subscriptions' && Array.isArray(payload)) {
+      state.subscriptions = dedupeByKey(payload, 'id');
+    } else if (key === 'dispensing_logs' && Array.isArray(payload)) {
+      state.dispensingLogs = payload;
+    } else if (key === 'admin_activity_logs' && Array.isArray(payload)) {
+      state.adminActivityLogs = payload;
+    }
+  }
+
+  function captureLocalSnapshots(state) {
+    var map = extractSharedMap(state);
+    CLOUD_KEYS.forEach(function (k) {
+      lastLocalSnapshots[k] = JSON.stringify(map[k]);
+    });
   }
 
   function loadState() {
@@ -132,10 +216,13 @@
     var def = createDefaultState();
     try {
       var raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return def;
+      if (!raw) {
+        if (!lastLocalSnapshots.config) captureLocalSnapshots(def);
+        return def;
+      }
       var p = JSON.parse(raw);
       var adminSession = (p.adminSession && p.adminSession.email === AUTHORIZED_ADMIN_EMAIL) ? p.adminSession : null;
-      return Object.assign(def, p, {
+      var merged = Object.assign(def, p, {
         adminSettings: Object.assign(def.adminSettings, p.adminSettings || {}),
         order: Object.assign(def.order, p.order || {}),
         locations: Array.isArray(p.locations) && p.locations.length ? p.locations : def.locations,
@@ -151,21 +238,371 @@
         dispensingLogs: Array.isArray(p.dispensingLogs) ? p.dispensingLogs : [],
         adminActivityLogs: Array.isArray(p.adminActivityLogs) ? p.adminActivityLogs : []
       });
+      if (!lastLocalSnapshots.config) captureLocalSnapshots(merged);
+      return merged;
     } catch (e) {
+      if (!lastLocalSnapshots.config) captureLocalSnapshots(def);
       return def;
     }
   }
 
-  function saveState(state) {
+  function writeLocalRaw(state) {
     try {
       if (state) {
         state.transactions = dedupeByKey(state.transactions, 'id');
         state.recharges = dedupeByKey(state.recharges, 'id');
       }
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
     } catch (e) {
       showToast('Storage limit reached (try a smaller image file).', 'error');
+      return false;
     }
+  }
+
+  function saveState(state, opts) {
+    var options = opts || {};
+    var prevSnapshots = Object.assign(Object.create(null), lastLocalSnapshots);
+    writeLocalRaw(state);
+    if (options.skipCloud) {
+      captureLocalSnapshots(state);
+      return;
+    }
+    var map = extractSharedMap(state);
+    CLOUD_KEYS.forEach(function (k) {
+      var nextJson = JSON.stringify(map[k]);
+      if (options.forceCloud || (prevSnapshots[k] !== undefined && prevSnapshots[k] !== nextJson)) {
+        lastLocalSnapshots[k] = nextJson;
+        dirtyKeys[k] = map[k];
+        scheduleCloudPush(k);
+      } else if (prevSnapshots[k] === undefined) {
+        lastLocalSnapshots[k] = nextJson;
+      }
+    });
+  }
+
+  function setSyncStatus(next) {
+    syncStatus = next;
+    document.querySelectorAll('[data-cloud-status]').forEach(function (el) {
+      var dot = el.querySelector('[data-sync-dot]');
+      var lbl = el.querySelector('[data-sync-label]');
+      if (next === 'live') {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        if (lbl) lbl.textContent = 'Live Sync';
+        el.title = 'Synced live across all networks via Supabase. Click to refresh now.';
+      } else if (next === 'syncing' || next === 'connecting') {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse';
+        if (lbl) lbl.textContent = next === 'connecting' ? 'Connecting' : 'Syncing';
+        el.title = 'Synchronizing data across networks...';
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        if (lbl) lbl.textContent = 'Offline';
+        el.title = 'Cloud sync temporarily unreachable. Changes will retry automatically.';
+      }
+    });
+  }
+
+  function restHeaders(extra) {
+    // Publishable keys MUST be sent via `apikey` only (never Authorization: Bearer).
+    var h = {
+      'apikey': SUPABASE_PUBLISHABLE_KEY,
+      'Accept': 'application/json'
+    };
+    if (extra) {
+      Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+    }
+    return h;
+  }
+
+  function scheduleCloudPush(key) {
+    window.clearTimeout(pushTimers[key]);
+    setSyncStatus('syncing');
+    pushTimers[key] = window.setTimeout(function () {
+      pushKeyToCloud(key);
+    }, 60);
+  }
+
+  function mergeArrayItems(localArr, remoteArr, idField) {
+    var key = idField || 'id';
+    var out = [];
+    var seen = Object.create(null);
+    (localArr || []).forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var k = item[key] != null ? String(item[key]).toLowerCase() : null;
+      if (k) seen[k] = true;
+      out.push(item);
+    });
+    (remoteArr || []).forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var k = item[key] != null ? String(item[key]).toLowerCase() : null;
+      if (k && seen[k]) return;
+      if (k) seen[k] = true;
+      out.push(item);
+    });
+    return out;
+  }
+
+  async function pushKeyToCloud(key) {
+    if (!dirtyKeys[key] || inFlightKeys[key]) return;
+    var payload = dirtyKeys[key];
+    var pushedJson = JSON.stringify(payload);
+    inFlightKeys[key] = true;
+    setSyncStatus('syncing');
+    try {
+      var res = await fetch(SUPABASE_URL + '/rest/v1/' + CLOUD_TABLE + '?on_conflict=id', {
+        method: 'POST',
+        headers: restHeaders({
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=representation'
+        }),
+        body: JSON.stringify([{ id: key, payload: payload }])
+      });
+      if (!res.ok) {
+        throw new Error('HTTP ' + res.status);
+      }
+      var rows = await res.json().catch(function () { return []; });
+      if (rows && rows[0] && rows[0].updated_at) {
+        remoteUpdatedAt[key] = rows[0].updated_at;
+      }
+      // Clear dirty only if nothing newer was written while in flight
+      if (dirtyKeys[key] && JSON.stringify(dirtyKeys[key]) === pushedJson) {
+        delete dirtyKeys[key];
+      }
+      setSyncStatus(hasPendingWrites() ? 'syncing' : 'live');
+    } catch (err) {
+      setSyncStatus('offline');
+      // Retry quietly in background when network returns
+      window.clearTimeout(pushTimers[key]);
+      pushTimers[key] = window.setTimeout(function () {
+        if (dirtyKeys[key]) pushKeyToCloud(key);
+      }, 6000);
+    } finally {
+      delete inFlightKeys[key];
+      if (dirtyKeys[key]) {
+        window.setTimeout(function () { pushKeyToCloud(key); }, 150);
+      }
+    }
+  }
+
+  function hasPendingWrites() {
+    return Object.keys(dirtyKeys).length > 0 || Object.keys(inFlightKeys).length > 0;
+  }
+
+  function notifyCloudSync(changedKeys, source) {
+    applySyncedLogos();
+    try {
+      window.dispatchEvent(new CustomEvent('ai-bunk-cloud-sync', {
+        detail: { keys: changedKeys, source: source || 'supabase' }
+      }));
+    } catch (e) {}
+    syncListeners.forEach(function (fn) {
+      try { fn(loadState(), changedKeys, source || 'supabase'); } catch (e) {}
+    });
+  }
+
+  function applyRemoteRows(rows, source) {
+    if (!Array.isArray(rows) || !rows.length) return [];
+    var state = loadState();
+    var changedKeys = [];
+    rows.forEach(function (row) {
+      if (!row || !row.id || CLOUD_KEYS.indexOf(row.id) === -1) return;
+      var k = row.id;
+      if (row.updated_at) remoteUpdatedAt[k] = row.updated_at;
+      if (dirtyKeys[k] || inFlightKeys[k]) {
+        // Keep local uncommitted edits intact; for array collections merge unseen remote rows
+        if (k === 'users' || k === 'transactions' || k === 'recharges' || k === 'subscriptions') {
+          dirtyKeys[k] = mergeArrayItems(dirtyKeys[k], row.payload, 'id');
+        }
+        return;
+      }
+      var nextJson = JSON.stringify(row.payload);
+      if (lastLocalSnapshots[k] !== nextJson) {
+        applySharedKeyToState(state, k, row.payload);
+        lastLocalSnapshots[k] = nextJson;
+        changedKeys.push(k);
+      }
+    });
+    if (changedKeys.length) {
+      writeLocalRaw(state);
+      notifyCloudSync(changedKeys, source || 'supabase');
+    }
+    return changedKeys;
+  }
+
+  async function pullFromCloud(fullFetch) {
+    if (isPulling) return;
+    isPulling = true;
+    try {
+      if (fullFetch || !readyResolved) {
+        var resFull = await fetch(SUPABASE_URL + '/rest/v1/' + CLOUD_TABLE + '?select=id,payload,updated_at', {
+          method: 'GET',
+          headers: restHeaders(),
+          cache: 'no-store'
+        });
+        if (!resFull.ok) throw new Error('HTTP ' + resFull.status);
+        var rowsFull = await resFull.json();
+        applyRemoteRows(rowsFull, 'supabase-full');
+        setSyncStatus(hasPendingWrites() ? 'syncing' : 'live');
+      } else {
+        // Lightweight timestamp check first so unchanged logo/QR base64 payloads aren't re-downloaded
+        var resMeta = await fetch(SUPABASE_URL + '/rest/v1/' + CLOUD_TABLE + '?select=id,updated_at', {
+          method: 'GET',
+          headers: restHeaders(),
+          cache: 'no-store'
+        });
+        if (!resMeta.ok) throw new Error('HTTP ' + resMeta.status);
+        var metaRows = await resMeta.json();
+        var staleIds = [];
+        metaRows.forEach(function (r) {
+          if (r && r.id && CLOUD_KEYS.indexOf(r.id) !== -1 && r.updated_at !== remoteUpdatedAt[r.id]) {
+            staleIds.push(r.id);
+          }
+        });
+        if (staleIds.length) {
+          var filter = staleIds.map(encodeURIComponent).join(',');
+          var resRows = await fetch(
+            SUPABASE_URL + '/rest/v1/' + CLOUD_TABLE + '?select=id,payload,updated_at&id=in.(' + filter + ')',
+            { method: 'GET', headers: restHeaders(), cache: 'no-store' }
+          );
+          if (!resRows.ok) throw new Error('HTTP ' + resRows.status);
+          var rowsStale = await resRows.json();
+          applyRemoteRows(rowsStale, 'supabase-poll');
+        }
+        setSyncStatus(hasPendingWrites() ? 'syncing' : 'live');
+      }
+    } catch (err) {
+      setSyncStatus('offline');
+    } finally {
+      isPulling = false;
+      markReady();
+    }
+  }
+
+  function loadRealtimeScript() {
+    if (realtimeLoaded) return;
+    realtimeLoaded = true;
+    try {
+      var s = document.createElement('script');
+      s.src = SUPABASE_JS_CDN;
+      s.async = true;
+      s.onload = function () {
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') return;
+        try {
+          realtimeClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false }
+          });
+          realtimeClient
+            .channel('aibunk-shared-sync')
+            .on('postgres_changes', {
+              event: '*',
+              schema: 'public',
+              table: CLOUD_TABLE
+            }, function (change) {
+              if (change && change.new && change.new.id) {
+                applyRemoteRows([change.new], 'supabase-realtime');
+                setSyncStatus(hasPendingWrites() ? 'syncing' : 'live');
+              } else {
+                pullFromCloud(false);
+              }
+            })
+            .subscribe(function (status) {
+              if (status === 'SUBSCRIBED') setSyncStatus(hasPendingWrites() ? 'syncing' : 'live');
+            });
+        } catch (e) {}
+      };
+      s.onerror = function () { /* REST polling fallback remains active */ };
+      document.head.appendChild(s);
+    } catch (e) {}
+  }
+
+  function startCloudSync() {
+    if (pollTimer) return;
+    pullFromCloud(true);
+    loadRealtimeScript();
+    pollTimer = window.setInterval(function () {
+      if (document.visibilityState === 'visible') {
+        pullFromCloud(false);
+      }
+    }, POLL_INTERVAL_MS);
+
+    window.addEventListener('online', function () {
+      CLOUD_KEYS.forEach(function (k) {
+        if (dirtyKeys[k]) pushKeyToCloud(k);
+      });
+      pullFromCloud(true);
+    });
+    window.addEventListener('focus', function () {
+      pullFromCloud(false);
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') pullFromCloud(false);
+    });
+    window.addEventListener('storage', function (ev) {
+      if (ev.key === STORAGE_KEY && ev.newValue) {
+        try {
+          var parsed = JSON.parse(ev.newValue);
+          captureLocalSnapshots(parsed);
+          notifyCloudSync(CLOUD_KEYS, 'local-tab');
+        } catch (e) {}
+      }
+    });
+  }
+
+  function onCloudSync(fn) {
+    if (typeof fn === 'function') syncListeners.push(fn);
+  }
+
+  function renderCloudBadgeHtml() {
+    var dotCls = syncStatus === 'live'
+      ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+      : (syncStatus === 'offline' ? 'w-2 h-2 rounded-full bg-rose-400' : 'w-2 h-2 rounded-full bg-amber-300 animate-pulse');
+    var label = syncStatus === 'live' ? 'Live Sync' : (syncStatus === 'offline' ? 'Offline' : (syncStatus === 'syncing' ? 'Syncing' : 'Connecting'));
+    return '<button type="button" data-cloud-status onclick="window.AIBunk.syncNow(true)" title="Cross-network live sync. Click to refresh." ' +
+      'class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-velvet-plum/80 border border-rose-gold/35 text-warm-cream font-label text-[11px] whitespace-nowrap hover:border-rose-gold transition-colors">' +
+      '<span data-sync-dot class="' + dotCls + '" aria-hidden="true"></span>' +
+      '<span data-sync-label class="hidden sm:inline">' + label + '</span>' +
+    '</button>';
+  }
+
+  function readImageAsDataUrl(file, maxDim, quality) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('No file selected')); return; }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('Failed to read file')); };
+      reader.onload = function () {
+        var rawUrl = reader.result;
+        // Keep SVGs or already-small files untouched for crisp rendering
+        if (file.type === 'image/svg+xml' || rawUrl.length < 180000) {
+          resolve(rawUrl);
+          return;
+        }
+        var img = new Image();
+        img.onerror = function () { resolve(rawUrl); };
+        img.onload = function () {
+          var limit = maxDim || 720;
+          var w = img.width;
+          var h = img.height;
+          if (w > limit || h > limit) {
+            if (w >= h) { h = Math.round((h * limit) / w); w = limit; }
+            else { w = Math.round((w * limit) / h); h = limit; }
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            var outType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+            var outUrl = canvas.toDataURL(outType, quality || 0.85);
+            resolve(outUrl.length < rawUrl.length ? outUrl : rawUrl);
+          } catch (e) {
+            resolve(rawUrl);
+          }
+        };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    });
   }
 
   function dedupeByKey(items, key) {
@@ -195,7 +632,6 @@
         return b.toString(16).padStart(2, '0');
       }).join('');
     }
-    // Fallback deterministic non-plaintext hash if subtle unavailable
     var h = 0;
     for (var i = 0; i < input.length; i++) {
       h = ((h << 5) - h) + input.charCodeAt(i);
@@ -497,14 +933,14 @@
       : '<a href="login.html" class="px-3 py-1.5 rounded-full border border-rose-gold text-rose-gold font-label text-label-sm">Login</a>');
 
     var authBtn = user
-      ? '<a href="customer-profile.html" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-velvet-plum border border-rose-gold/50 text-warm-cream font-label text-label-sm whitespace-nowrap hover:border-rose-gold">' +
+      ? '<a href="customer-profile.html" id="header-user-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-velvet-plum border border-rose-gold/50 text-warm-cream font-label text-label-sm whitespace-nowrap hover:border-rose-gold">' +
           '<span class="w-2 h-2 rounded-full bg-rose-gold" aria-hidden="true"></span>' +
           '<span>' + escapeHtml(user.fullName.split(' ')[0]) + '</span></a>'
-      : '<a href="login.html" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-rose-gold to-soft-copper text-velvet-wine font-label text-label-sm whitespace-nowrap hover:opacity-90">Login</a>';
+      : '<a href="login.html" id="header-user-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-rose-gold to-soft-copper text-velvet-wine font-label text-label-sm whitespace-nowrap hover:opacity-90">Login</a>';
 
     headerEl.className = 'sticky top-0 z-40 bg-velvet-wine/95 backdrop-blur-xl border-b border-rose-gold/25 no-print';
     headerEl.innerHTML =
-      '<div class="max-w-[1400px] mx-auto px-4 lg:px-6 py-3 flex items-center justify-between gap-3">' +
+      '<div class="max-w-[1400px] mx-auto px-4 lg:px-6 py-3 flex items-center justify-between gap-2.5">' +
         '<a href="home.html" class="flex items-center gap-2.5 shrink-0">' +
           '<span data-brand-logo="w-9 h-9">' + renderLogoHtml('w-9 h-9', state) + '</span>' +
           '<div class="flex flex-col leading-none">' +
@@ -513,10 +949,11 @@
           '</div>' +
         '</a>' +
         '<nav class="hidden lg:flex items-center gap-0.5 xl:gap-1" aria-label="Primary Navigation">' + desktopNav + '</nav>' +
-        '<div class="flex items-center gap-2">' +
+        '<div class="flex items-center gap-1.5">' +
+          renderCloudBadgeHtml() +
           '<button id="view-mode-toggle" type="button" title="Switch between Website and Mobile App format" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-rose-gold/40 text-rose-gold hover:bg-velvet-plum font-label text-[11px] whitespace-nowrap transition-colors">' +
             '<span id="view-mode-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">smartphone</span>' +
-            '<span id="view-mode-label" class="hidden sm:inline">App View</span>' +
+            '<span id="view-mode-label" class="hidden xl:inline">App View</span>' +
           '</button>' +
           authBtn +
           '<button id="mobile-menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-velvet-plum border border-rose-gold/30 text-warm-cream">' +
@@ -541,7 +978,7 @@
       mLogout.addEventListener('click', function () {
         var s = loadState();
         s.currentUserId = null;
-        saveState(s);
+        saveState(s, { skipCloud: true });
         window.location.href = 'login.html';
       });
     }
@@ -573,7 +1010,7 @@
           '<a href="index.html" class="hover:text-rose-gold transition-colors">Splash Screen</a>' +
           '<a href="offers-rewards.html" class="hover:text-rose-gold transition-colors">Offers &amp; Terms</a>' +
           '<a href="admintamil.html" class="hover:text-rose-gold transition-colors">Admin Portal</a>' +
-          '<span class="text-rose-gold font-mono text-[11px]">Simulation Mode • Sample Prices Configurable</span>' +
+          '<span class="text-rose-gold font-mono text-[11px]">Live Cloud Sync • Sample Prices Configurable</span>' +
         '</div>' +
       '</div>';
   }
@@ -621,13 +1058,24 @@
     DEFAULT_UPI_ID: DEFAULT_UPI_ID,
     AUTHORIZED_ADMIN_EMAIL: AUTHORIZED_ADMIN_EMAIL,
     AUTHORIZED_ADMIN_HASH: AUTHORIZED_ADMIN_HASH,
+    ready: readyPromise,
+    onCloudSync: onCloudSync,
+    syncNow: function (showFeedback) {
+      return pullFromCloud(true).then(function () {
+        if (showFeedback) {
+          showToast(syncStatus === 'offline' ? 'Cloud sync unreachable right now.' : 'Synced latest data across all networks.');
+        }
+      });
+    },
+    getSyncStatus: function () { return syncStatus; },
+    readImageAsDataUrl: readImageAsDataUrl,
     applyViewMode: applyViewMode,
     getViewMode: getViewMode,
     loadState: loadState,
     saveState: saveState,
     resetAll: function () {
       var def = createDefaultState();
-      saveState(def);
+      saveState(def, { forceCloud: true });
       return def;
     },
     hashPassword: hashPassword,
@@ -655,4 +1103,7 @@
     initFooter: initFooter,
     downloadReceiptText: downloadReceiptText
   };
+
+  /* Immediately start live cross-network sync on every page load */
+  startCloudSync();
 })(window);

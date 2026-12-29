@@ -124,6 +124,23 @@
         window.location.href = 'login.html';
       });
       render();
+
+      AIBunk.onCloudSync(function (latest, keys) {
+        if (!keys || keys.indexOf('users') !== -1 || keys.indexOf('subscriptions') !== -1 || keys.indexOf('transactions') !== -1) {
+          state = latest;
+          var refreshed = AIBunk.getCurrentUser(state);
+          if (!refreshed) return;
+          user = refreshed;
+          var sub = AIBunk.getActiveSubscription(state, user.id);
+          var myTx = state.transactions.filter(function (t) { return t.userId === user.id; });
+          document.getElementById('p-name').textContent = user.fullName;
+          document.getElementById('p-veh-top').textContent = user.vehicleNumber;
+          document.getElementById('p-ft').textContent = user.fastagNumber;
+          document.getElementById('p-bal').textContent = AIBunk.formatINR(user.fastagBalance);
+          document.getElementById('p-plan').textContent = sub ? (sub.planTitle + ' (Valid until ' + sub.expiryDate + ')') : 'No active plan';
+          document.getElementById('p-tx-count').textContent = myTx.length;
+        }
+      });
     })();
   </script>
 </body>

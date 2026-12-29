@@ -136,6 +136,17 @@
 
       renderLocations();
       renderBunks();
+
+      AIBunk.onCloudSync(function (latest, keys) {
+        if (!keys || keys.indexOf('config') !== -1) {
+          state = latest;
+          if (state.locations.indexOf(activeLoc) === -1) {
+            activeLoc = state.locations[0] || 'Anthiyur';
+          }
+          renderLocations();
+          renderBunks();
+        }
+      });
     })();
   </script>
 </body>

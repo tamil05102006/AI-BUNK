@@ -160,25 +160,40 @@
       AIBunk.initFooter();
       AIBunk.applySyncedLogos();
 
-      var state = AIBunk.loadState();
-      var user = AIBunk.getCurrentUser(state);
-      var totals = AIBunk.computeOrderTotals(state);
+      function renderHome() {
+        var state = AIBunk.loadState();
+        var user = AIBunk.getCurrentUser(state);
+        var totals = AIBunk.computeOrderTotals(state);
+        if (!totals.bunk && state.bunks[0]) {
+          totals = Object.assign({}, totals, { bunk: state.bunks[0] });
+        }
 
-      if (user) {
-        document.getElementById('hero-auth-badge').textContent = 'Signed in as ' + user.fullName;
-        document.getElementById('stat-ft-bal').textContent = AIBunk.formatINR(user.fastagBalance);
-        var cta = document.getElementById('hero-login-cta');
-        cta.href = 'customer-profile.html';
-        cta.innerHTML = '<span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_circle</span><span>My Profile</span>';
-        var sub = AIBunk.getActiveSubscription(state, user.id);
-        document.getElementById('stat-active-plan').textContent = sub ? sub.planTitle : 'None';
+        if (user) {
+          document.getElementById('hero-auth-badge').textContent = 'Signed in as ' + user.fullName;
+          document.getElementById('stat-ft-bal').textContent = AIBunk.formatINR(user.fastagBalance);
+          var cta = document.getElementById('hero-login-cta');
+          cta.href = 'customer-profile.html';
+          cta.innerHTML = '<span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_circle</span><span>My Profile</span>';
+          var sub = AIBunk.getActiveSubscription(state, user.id);
+          document.getElementById('stat-active-plan').textContent = sub ? sub.planTitle : 'None';
+        } else {
+          document.getElementById('hero-auth-badge').textContent = 'Welcome to Fuel Future';
+          document.getElementById('stat-ft-bal').textContent = '₹0.00';
+          document.getElementById('stat-active-plan').textContent = 'None';
+        }
+
+        document.getElementById('stat-upi-offer').textContent = AIBunk.getUpiDiscountPercent(state) + '% OFF';
+        if (totals.bunk) {
+          document.getElementById('hero-bunk-name').textContent = totals.bunk.name + ' (' + totals.bunk.location + ')';
+          document.getElementById('hero-bunk-rate').textContent = AIBunk.formatINR(totals.bunk.petrolPrice) + '/L';
+        } else {
+          document.getElementById('hero-bunk-name').textContent = '—';
+          document.getElementById('hero-bunk-rate').textContent = '—';
+        }
       }
 
-      document.getElementById('stat-upi-offer').textContent = AIBunk.getUpiDiscountPercent(state) + '% OFF';
-      if (totals.bunk) {
-        document.getElementById('hero-bunk-name').textContent = totals.bunk.name + ' (' + totals.bunk.location + ')';
-        document.getElementById('hero-bunk-rate').textContent = AIBunk.formatINR(totals.bunk.petrolPrice) + '/L';
-      }
+      renderHome();
+      AIBunk.onCloudSync(renderHome);
     })();
   </script>
 </body>

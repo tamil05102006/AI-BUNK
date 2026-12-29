@@ -84,6 +84,7 @@
 
       loginForm.addEventListener('submit', async function (e) {
         e.preventDefault();
+        await AIBunk.ready;
         var state = AIBunk.loadState();
         var email = document.getElementById('login-email').value.trim().toLowerCase();
         var pw = document.getElementById('login-password').value;
@@ -102,6 +103,7 @@
 
       forgotForm.addEventListener('submit', async function (e) {
         e.preventDefault();
+        await AIBunk.ready;
         var state = AIBunk.loadState();
         var email = document.getElementById('forgot-email').value.trim().toLowerCase();
         var newPw = document.getElementById('forgot-new-pw').value;

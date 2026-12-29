@@ -216,6 +216,25 @@
 
       paintRadio();
       fromLiters();
+
+      AIBunk.onCloudSync(function (latest, keys) {
+        if (!keys || keys.indexOf('config') !== -1) {
+          state = latest;
+          bunk = AIBunk.getBunkById(state, state.order.bunkId) || state.bunks[0] || null;
+          if (bunk) {
+            state.order.bunkId = bunk.id;
+            state.order.location = bunk.location;
+            document.getElementById('calc-bunk-pill').textContent = bunk.name + ' • ' + bunk.location;
+            document.getElementById('rate-petrol').textContent = AIBunk.formatINR(bunk.petrolPrice);
+            document.getElementById('rate-diesel').textContent = AIBunk.formatINR(bunk.dieselPrice);
+          } else {
+            document.getElementById('calc-bunk-pill').textContent = 'No bunk available';
+            document.getElementById('rate-petrol').textContent = '—';
+            document.getElementById('rate-diesel').textContent = '—';
+          }
+          fromLiters();
+        }
+      });
     })();
   </script>
 </body>

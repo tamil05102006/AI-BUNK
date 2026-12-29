@@ -85,31 +85,43 @@
       AIBunk.initFooter();
       AIBunk.applySyncedLogos();
 
-      var state = AIBunk.loadState();
-      var reqId = new URLSearchParams(window.location.search).get('tx');
-      var tx = reqId
-        ? state.transactions.find(function (t) { return t.id === reqId && t.status === 'SUCCESS'; })
-        : state.transactions.find(function (t) { return t.status === 'SUCCESS'; });
+      function renderBill() {
+        var state = AIBunk.loadState();
+        var reqId = new URLSearchParams(window.location.search).get('tx');
+        var tx = reqId
+          ? state.transactions.find(function (t) { return t.id === reqId && t.status === 'SUCCESS'; })
+          : state.transactions.find(function (t) { return t.status === 'SUCCESS'; });
 
-      if (!tx) {
-        document.getElementById('no-receipt').classList.remove('hidden');
-        return;
+        if (!tx) {
+          document.getElementById('receipt-article').classList.add('hidden');
+          document.getElementById('no-receipt').classList.remove('hidden');
+          return false;
+        }
+
+        document.getElementById('no-receipt').classList.add('hidden');
+        document.getElementById('receipt-article').classList.remove('hidden');
+        document.getElementById('b-cust').textContent = tx.customerName;
+        document.getElementById('b-id').textContent = tx.id;
+        document.getElementById('b-date').textContent = tx.dateDisplay;
+        document.getElementById('b-time').textContent = tx.timeDisplay;
+        document.getElementById('b-loc').textContent = tx.location;
+        document.getElementById('b-bunk').textContent = tx.bunkName;
+        document.getElementById('b-fuel').textContent = tx.fuelType.toUpperCase();
+        document.getElementById('b-method').textContent = tx.paymentDetail || tx.paymentMethod;
+        document.getElementById('b-rate').textContent = AIBunk.formatINR(tx.pricePerLiter);
+        document.getElementById('b-liters').textContent = Number(tx.liters).toFixed(2) + ' L';
+        document.getElementById('b-orig').textContent = AIBunk.formatINR(tx.originalAmount);
+        document.getElementById('b-disc').textContent = '- ' + AIBunk.formatINR(tx.discountAmount);
+        document.getElementById('b-paid').textContent = AIBunk.formatINR(tx.amountPaid);
+        return true;
       }
 
-      document.getElementById('receipt-article').classList.remove('hidden');
-      document.getElementById('b-cust').textContent = tx.customerName;
-      document.getElementById('b-id').textContent = tx.id;
-      document.getElementById('b-date').textContent = tx.dateDisplay;
-      document.getElementById('b-time').textContent = tx.timeDisplay;
-      document.getElementById('b-loc').textContent = tx.location;
-      document.getElementById('b-bunk').textContent = tx.bunkName;
-      document.getElementById('b-fuel').textContent = tx.fuelType.toUpperCase();
-      document.getElementById('b-method').textContent = tx.paymentDetail || tx.paymentMethod;
-      document.getElementById('b-rate').textContent = AIBunk.formatINR(tx.pricePerLiter);
-      document.getElementById('b-liters').textContent = Number(tx.liters).toFixed(2) + ' L';
-      document.getElementById('b-orig').textContent = AIBunk.formatINR(tx.originalAmount);
-      document.getElementById('b-disc').textContent = '- ' + AIBunk.formatINR(tx.discountAmount);
-      document.getElementById('b-paid').textContent = AIBunk.formatINR(tx.amountPaid);
+      if (!renderBill()) {
+        AIBunk.ready.then(renderBill);
+      }
+      AIBunk.onCloudSync(function (latest, keys) {
+        if (!keys || keys.indexOf('transactions') !== -1) renderBill();
+      });
 
       document.getElementById('btn-pdf').addEventListener('click', function () {
         AIBunk.showToast('Choose "Save as PDF" in the print dialog.');

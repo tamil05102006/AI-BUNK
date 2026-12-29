@@ -47,32 +47,39 @@
       AIBunk.initFooter();
       AIBunk.applySyncedLogos();
 
-      var state = AIBunk.loadState();
-      var upiOffers = state.offers.filter(function (o) { return o.appliesTo === 'UPI' && o.active; });
-      document.getElementById('upi-offers-grid').innerHTML = upiOffers.map(function (o) {
-        return '<article class="glass-card rounded-2xl p-7 border-energy-orange/45 neon-glow-orange flex flex-col md:flex-row items-start md:items-center justify-between gap-6">' +
-          '<div class="flex flex-col gap-2">' +
-            '<span class="self-start px-3.5 py-1 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-sm">' + AIBunk.escapeHtml(o.badge) + ' • UPI ONLY</span>' +
-            '<h3 class="font-headline text-headline-lg text-ink-primary">' + AIBunk.escapeHtml(o.title) + '</h3>' +
-            '<p class="font-body text-body-lg text-ink-secondary max-w-2xl">' + AIBunk.escapeHtml(o.description) + '</p>' +
-            '<p class="font-body text-body-md text-solar-yellow">' + AIBunk.escapeHtml(o.rule) + '</p>' +
-          '</div>' +
-          '<a href="payment-method.html" class="px-7 py-3 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-lg shrink-0">Use with UPI</a>' +
-        '</article>';
-      }).join('');
+      function renderOffersPage() {
+        var state = AIBunk.loadState();
+        var upiOffers = state.offers.filter(function (o) { return o.appliesTo === 'UPI' && o.active; });
+        document.getElementById('upi-offers-grid').innerHTML = upiOffers.length ? upiOffers.map(function (o) {
+          return '<article class="glass-card rounded-2xl p-7 border-energy-orange/45 neon-glow-orange flex flex-col md:flex-row items-start md:items-center justify-between gap-6">' +
+            '<div class="flex flex-col gap-2">' +
+              '<span class="self-start px-3.5 py-1 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-sm">' + AIBunk.escapeHtml(o.badge) + ' • UPI ONLY</span>' +
+              '<h3 class="font-headline text-headline-lg text-ink-primary">' + AIBunk.escapeHtml(o.title) + '</h3>' +
+              '<p class="font-body text-body-lg text-ink-secondary max-w-2xl">' + AIBunk.escapeHtml(o.description) + '</p>' +
+              '<p class="font-body text-body-md text-solar-yellow">' + AIBunk.escapeHtml(o.rule) + '</p>' +
+            '</div>' +
+            '<a href="payment-method.html" class="px-7 py-3 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-lg shrink-0">Use with UPI</a>' +
+          '</article>';
+        }).join('') : '<p class="glass-card rounded-xl p-6 text-ink-muted">No active UPI offers right now.</p>';
 
-      document.getElementById('fastag-offers-grid').innerHTML = state.plans.map(function (p) {
-        return '<article class="glass-card rounded-2xl p-6 flex flex-col justify-between gap-5 ' + (p.unlimited ? 'border-2 border-solar-yellow/60' : 'border border-electric-blue/35') + '">' +
-          '<div class="flex flex-col gap-3">' +
-            '<span class="self-start px-3 py-1 rounded-full ' + (p.unlimited ? 'bg-warning-container text-solar-yellow' : 'bg-info-container text-electric-blue') + ' font-label text-label-sm">FASTag ONLY</span>' +
-            '<h3 class="font-mono text-mono-lg text-ink-primary">' + AIBunk.escapeHtml(p.title) + '</h3>' +
-            '<p class="font-headline text-headline-md ' + (p.unlimited ? 'text-solar-yellow' : 'text-neon-green') + '">' + AIBunk.escapeHtml(p.benefit) + '</p>' +
-            '<p class="font-body text-body-md text-ink-secondary">' + AIBunk.escapeHtml(p.description) + '</p>' +
-            '<p class="font-body text-[12px] text-ink-muted border-t border-navy-border pt-2">' + AIBunk.escapeHtml(p.terms) + '</p>' +
-          '</div>' +
-          '<a href="fastag-recharge.html?plan=' + encodeURIComponent(p.id) + '" class="w-full text-center py-2.5 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-lg">Activate Plan</a>' +
-        '</article>';
-      }).join('');
+        document.getElementById('fastag-offers-grid').innerHTML = state.plans.length ? state.plans.map(function (p) {
+          return '<article class="glass-card rounded-2xl p-6 flex flex-col justify-between gap-5 ' + (p.unlimited ? 'border-2 border-solar-yellow/60' : 'border border-electric-blue/35') + '">' +
+            '<div class="flex flex-col gap-3">' +
+              '<span class="self-start px-3 py-1 rounded-full ' + (p.unlimited ? 'bg-warning-container text-solar-yellow' : 'bg-info-container text-electric-blue') + ' font-label text-label-sm">FASTag ONLY</span>' +
+              '<h3 class="font-mono text-mono-lg text-ink-primary">' + AIBunk.escapeHtml(p.title) + '</h3>' +
+              '<p class="font-headline text-headline-md ' + (p.unlimited ? 'text-solar-yellow' : 'text-neon-green') + '">' + AIBunk.escapeHtml(p.benefit) + '</p>' +
+              '<p class="font-body text-body-md text-ink-secondary">' + AIBunk.escapeHtml(p.description) + '</p>' +
+              '<p class="font-body text-[12px] text-ink-muted border-t border-navy-border pt-2">' + AIBunk.escapeHtml(p.terms) + '</p>' +
+            '</div>' +
+            '<a href="fastag-recharge.html?plan=' + encodeURIComponent(p.id) + '" class="w-full text-center py-2.5 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-lg">Activate Plan</a>' +
+          '</article>';
+        }).join('') : '<p class="glass-card rounded-xl p-6 text-ink-muted md:col-span-3">No FASTag plans configured yet.</p>';
+      }
+
+      renderOffersPage();
+      AIBunk.onCloudSync(function (latest, keys) {
+        if (!keys || keys.indexOf('config') !== -1) renderOffersPage();
+      });
     })();
   </script>
 </body>

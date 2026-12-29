@@ -242,6 +242,20 @@
       renderPlans();
       renderCheckout();
       renderHistory();
+
+      AIBunk.onCloudSync(function (latest, keys) {
+        if (!keys || keys.indexOf('config') !== -1 || keys.indexOf('users') !== -1 || keys.indexOf('recharges') !== -1 || keys.indexOf('subscriptions') !== -1) {
+          state = latest;
+          user = AIBunk.getCurrentUser(state);
+          if (state.plans.length && !state.plans.some(function (p) { return p.id === selectedPlanId; })) {
+            selectedPlanId = state.plans[0].id;
+          }
+          renderHeader();
+          renderPlans();
+          renderCheckout();
+          renderHistory();
+        }
+      });
     })();
   </script>
 </body>

@@ -146,6 +146,14 @@
         AIBunk.showToast('Exported ' + rows.length + ' records.');
       });
       render();
+
+      AIBunk.onCloudSync(function (latest, keys) {
+        if (!keys || keys.indexOf('transactions') !== -1 || keys.indexOf('users') !== -1) {
+          state = latest;
+          user = AIBunk.getCurrentUser(state);
+          render();
+        }
+      });
     })();
   </script>
 </body>

@@ -83,7 +83,13 @@
           <span class="font-label text-label-sm text-energy-orange uppercase tracking-wider">AI BUNK Administrator Console</span>
           <h1 id="adm-heading" class="font-headline text-headline-lg text-ink-primary">Dashboard Analytics</h1>
         </div>
-        <span id="adm-session-badge" class="px-3.5 py-1.5 rounded-full bg-navy-deep border border-neon-green/40 font-mono text-[12px] text-neon-green">Signed in</span>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" data-cloud-status onclick="window.AIBunk.syncNow(true)" title="Cross-network live sync via Supabase. Click to refresh." class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-velvet-wine border border-rose-gold/40 text-warm-cream font-label text-[11px] whitespace-nowrap">
+            <span data-sync-dot class="w-2 h-2 rounded-full bg-amber-300 animate-pulse" aria-hidden="true"></span>
+            <span data-sync-label>Connecting</span>
+          </button>
+          <span id="adm-session-badge" class="px-3.5 py-1.5 rounded-full bg-navy-deep border border-neon-green/40 font-mono text-[12px] text-neon-green">Signed in</span>
+        </div>
       </header>
 
       <!-- TAB: Overview -->
@@ -416,20 +422,21 @@
       }
 
       /* Logo Upload */
-      document.getElementById('logo-file-input').addEventListener('change', function (e) {
+      document.getElementById('logo-file-input').addEventListener('change', async function (e) {
         var file = e.target.files[0];
         if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function () {
-          state.adminSettings.websiteLogoDataUrl = reader.result;
+        try {
+          var dataUrl = await AIBunk.readImageAsDataUrl(file, 640, 0.85);
+          state.adminSettings.websiteLogoDataUrl = dataUrl;
           state.adminSettings.updatedAt = AIBunk.formatDateTime(new Date());
           AIBunk.logAdminActivity(state, 'Uploaded new AI BUNK logo (' + file.name + ').');
           AIBunk.saveState(state);
           AIBunk.applySyncedLogos(state);
-          document.getElementById('logo-updated-at').textContent = 'Synced globally • Updated ' + state.adminSettings.updatedAt;
-          AIBunk.showToast('Logo updated across entire website!');
-        };
-        reader.readAsDataURL(file);
+          document.getElementById('logo-updated-at').textContent = 'Synced globally across all networks • Updated ' + state.adminSettings.updatedAt;
+          AIBunk.showToast('Logo synced across all networks!');
+        } catch (err) {
+          AIBunk.showToast('Could not read logo file.', 'error');
+        }
       });
       document.getElementById('btn-remove-logo').addEventListener('click', function () {
         state.adminSettings.websiteLogoDataUrl = '';
@@ -564,22 +571,23 @@
         }).join('') || '<p class="text-ink-muted">Add a petrol bunk first to upload its UPI QR code.</p>';
 
         document.querySelectorAll('.qr-up').forEach(function (inp) {
-          inp.addEventListener('change', function (e) {
+          inp.addEventListener('change', async function (e) {
             var file = e.target.files[0];
             if (!file) return;
             var bid = inp.getAttribute('data-qr-up');
-            var reader = new FileReader();
-            reader.onload = function () {
+            try {
+              var dataUrl = await AIBunk.readImageAsDataUrl(file, 800, 0.88);
               var b = AIBunk.getBunkById(state, bid);
               if (!b) return;
-              b.qrImageDataUrl = reader.result;
+              b.qrImageDataUrl = dataUrl;
               b.lastUpdated = AIBunk.formatDateTime(new Date());
               AIBunk.logAdminActivity(state, 'Uploaded UPI QR code for ' + b.name + '.');
               AIBunk.saveState(state);
               renderQR();
-              AIBunk.showToast('QR code synced to payment page for ' + b.name);
-            };
-            reader.readAsDataURL(file);
+              AIBunk.showToast('QR code synced across all networks for ' + b.name);
+            } catch (err) {
+              AIBunk.showToast('Could not process QR image.', 'error');
+            }
           });
         });
         document.querySelectorAll('.qr-del').forEach(function (btn) {
@@ -851,6 +859,34 @@
         renderCustomers();
         renderTxAndLogs();
       }
+
+      function isEditingInside(panelId) {
+        var el = document.activeElement;
+        if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA' && el.tagName !== 'SELECT')) return false;
+        var panel = document.getElementById(panelId);
+        return panel && panel.contains(el);
+      }
+
+      AIBunk.onCloudSync(function (latest, keys) {
+        state = latest;
+        if (consoleWrap.classList.contains('hidden')) return;
+        AIBunk.applySyncedLogos(state);
+        if (state.adminSettings && state.adminSettings.updatedAt) {
+          document.getElementById('logo-updated-at').textContent = state.adminSettings.websiteLogoDataUrl
+            ? ('Synced globally across all networks • Updated ' + state.adminSettings.updatedAt)
+            : 'Using default AI BUNK emblem.';
+        }
+        renderOverview();
+        if (!keys || keys.indexOf('users') !== -1) renderCustomers();
+        if (!keys || keys.indexOf('transactions') !== -1 || keys.indexOf('dispensing_logs') !== -1 || keys.indexOf('admin_activity_logs') !== -1) {
+          renderTxAndLogs();
+        }
+        if (!keys || keys.indexOf('config') !== -1) {
+          if (!isEditingInside('panel-bunks')) renderLocationsAndBunks();
+          if (!isEditingInside('panel-qr')) renderQR();
+          if (!isEditingInside('panel-offers')) renderOffersAndPlans();
+        }
+      });
     })();
   </script>
 </body>

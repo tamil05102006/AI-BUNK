@@ -93,16 +93,27 @@
       AIBunk.initFooter();
       AIBunk.applySyncedLogos();
 
-      var state = AIBunk.loadState();
-      var reqId = new URLSearchParams(window.location.search).get('tx');
-      var tx = reqId
-        ? state.transactions.find(function (t) { return t.id === reqId && t.status === 'SUCCESS'; })
-        : state.transactions.find(function (t) { return t.status === 'SUCCESS' && t.dispensingStatus === 'AUTHORIZED'; });
+      function initDispensing() {
+        var state = AIBunk.loadState();
+        var reqId = new URLSearchParams(window.location.search).get('tx');
+        var tx = reqId
+          ? state.transactions.find(function (t) { return t.id === reqId && t.status === 'SUCCESS'; })
+          : state.transactions.find(function (t) { return t.status === 'SUCCESS' && t.dispensingStatus === 'AUTHORIZED'; });
 
-      if (!tx) {
-        document.getElementById('blocked-card').classList.remove('hidden');
-        return;
+        if (!tx) {
+          document.getElementById('blocked-card').classList.remove('hidden');
+          return false;
+        }
+        document.getElementById('blocked-card').classList.add('hidden');
+        startDispensing(state, tx);
+        return true;
       }
+
+      if (!initDispensing()) {
+        AIBunk.ready.then(initDispensing);
+      }
+
+      function startDispensing(state, tx) {
 
       document.getElementById('dispense-panel').classList.remove('hidden');
       document.getElementById('btn-skip').classList.remove('hidden');
@@ -152,6 +163,7 @@
         apply(100);
       } else {
         timer = setInterval(function () { pct += 5; apply(pct); }, 130);
+      }
       }
     })();
   </script>

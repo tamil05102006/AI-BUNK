@@ -87,6 +87,7 @@
           AIBunk.showToast('Passwords do not match.', 'error');
           return;
         }
+        await AIBunk.ready;
         var state = AIBunk.loadState();
         if (state.users.some(function (u) { return u.email === email; })) {
           AIBunk.showToast('That email is already registered.', 'error');
