@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Receipt — AI BUNK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased flex flex-col">
+  <header id="site-header"></header>
+
+  <main class="flex-1 max-w-3xl w-full mx-auto px-6 py-10 flex flex-col gap-6 animate-surface-enter">
+    <div id="no-receipt" class="hidden glass-card rounded-2xl p-10 text-center flex flex-col items-center gap-4">
+      <span class="material-symbols-outlined text-[48px] text-ink-muted" aria-hidden="true">receipt_long</span>
+      <h1 class="font-headline text-headline-md text-ink-primary">No Verified Receipt Found</h1>
+      <p class="font-body text-body-md text-ink-secondary">Receipts are generated strictly for verified successful fuel transactions.</p>
+      <a href="home.html" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-sm">Back to Home</a>
+    </div>
+
+    <article id="receipt-article" class="hidden receipt-card glass-card rounded-2xl p-8 sm:p-10 flex flex-col gap-6 border-electric-blue/35">
+      <header class="flex flex-col items-center text-center gap-2 border-b border-dashed border-navy-border pb-6">
+        <span data-brand-logo="w-16 h-16"></span>
+        <h1 class="font-headline text-headline-lg text-ink-primary tracking-wider">AI BUNK</h1>
+        <p class="font-label text-label-sm text-electric-blue tracking-[0.25em] uppercase">SMART DIGITAL FUEL SYSTEM</p>
+        <span class="mt-1 px-3 py-1 rounded-full bg-success-container text-neon-green font-label text-label-sm">VERIFIED • PAID</span>
+      </header>
+
+      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b border-dashed border-navy-border pb-6">
+        <div><dt class="text-label-sm text-ink-muted">Customer Name:</dt><dd id="b-cust" class="font-title text-ink-primary">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted">Transaction ID:</dt><dd id="b-id" class="font-mono text-electric-blue">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted">Date:</dt><dd id="b-date" class="font-mono text-ink-primary">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted">Time:</dt><dd id="b-time" class="font-mono text-ink-primary">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted">Location:</dt><dd id="b-loc" class="font-title text-ink-primary">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted">Petrol Bunk Name:</dt><dd id="b-bunk" class="font-title text-ink-primary">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted">Fuel Type:</dt><dd id="b-fuel" class="font-title text-ink-primary">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted">Payment Method:</dt><dd id="b-method" class="font-title text-ink-primary">—</dd></div>
+      </dl>
+
+      <dl class="flex flex-col gap-2.5 border-b border-dashed border-navy-border pb-6">
+        <div class="flex justify-between"><dt class="text-ink-secondary">Price Per Liter:</dt><dd id="b-rate" class="font-mono text-ink-primary tabular-nums">—</dd></div>
+        <div class="flex justify-between"><dt class="text-ink-secondary">Total Liters:</dt><dd id="b-liters" class="font-mono text-ink-primary tabular-nums">—</dd></div>
+        <div class="flex justify-between"><dt class="text-ink-secondary">Original Amount:</dt><dd id="b-orig" class="font-mono text-ink-primary tabular-nums">—</dd></div>
+        <div class="flex justify-between"><dt class="text-neon-green">Discount:</dt><dd id="b-disc" class="font-mono text-neon-green tabular-nums">—</dd></div>
+        <div class="flex justify-between pt-3 border-t border-navy-border items-baseline">
+          <dt class="font-title text-title-lg text-ink-primary">Total Amount Paid:</dt>
+          <dd id="b-paid" class="font-mono text-mono-lg text-solar-yellow tabular-nums">—</dd>
+        </div>
+      </dl>
+
+      <footer class="flex flex-col items-center gap-5 text-center">
+        <div>
+          <p class="font-headline text-headline-md text-neon-green tracking-wide">THANK YOU!</p>
+          <p class="font-label text-label-sm text-ink-secondary tracking-[0.2em] uppercase">VISIT AI BUNK AGAIN</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 no-print">
+          <button id="btn-pdf" type="button" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-sm">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+            <span>DOWNLOAD BILL (PDF)</span>
+          </button>
+          <button id="btn-print" type="button" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-sm">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">print</span>
+            <span>PRINT BILL</span>
+          </button>
+          <a href="home.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-navy-border text-ink-primary hover:border-electric-blue font-label text-label-sm">
+            <span>BACK TO HOME</span>
+          </a>
+        </div>
+      </footer>
+    </article>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.initHeader('transactions');
+      AIBunk.initFooter();
+      AIBunk.applySyncedLogos();
+
+      var state = AIBunk.loadState();
+      var reqId = new URLSearchParams(window.location.search).get('tx');
+      var tx = reqId
+        ? state.transactions.find(function (t) { return t.id === reqId && t.status === 'SUCCESS'; })
+        : state.transactions.find(function (t) { return t.status === 'SUCCESS'; });
+
+      if (!tx) {
+        document.getElementById('no-receipt').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('receipt-article').classList.remove('hidden');
+      document.getElementById('b-cust').textContent = tx.customerName;
+      document.getElementById('b-id').textContent = tx.id;
+      document.getElementById('b-date').textContent = tx.dateDisplay;
+      document.getElementById('b-time').textContent = tx.timeDisplay;
+      document.getElementById('b-loc').textContent = tx.location;
+      document.getElementById('b-bunk').textContent = tx.bunkName;
+      document.getElementById('b-fuel').textContent = tx.fuelType.toUpperCase();
+      document.getElementById('b-method').textContent = tx.paymentDetail || tx.paymentMethod;
+      document.getElementById('b-rate').textContent = AIBunk.formatINR(tx.pricePerLiter);
+      document.getElementById('b-liters').textContent = Number(tx.liters).toFixed(2) + ' L';
+      document.getElementById('b-orig').textContent = AIBunk.formatINR(tx.originalAmount);
+      document.getElementById('b-disc').textContent = '- ' + AIBunk.formatINR(tx.discountAmount);
+      document.getElementById('b-paid').textContent = AIBunk.formatINR(tx.amountPaid);
+
+      document.getElementById('btn-pdf').addEventListener('click', function () {
+        AIBunk.showToast('Choose "Save as PDF" in the print dialog.');
+        window.print();
+      });
+      document.getElementById('btn-print').addEventListener('click', function () { window.print(); });
+    })();
+  </script>
+</body>
+</html>
