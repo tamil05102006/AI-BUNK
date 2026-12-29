@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offers &amp; Plans — AI BUNK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased flex flex-col">
+  <header id="site-header"></header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-10 flex flex-col gap-9 animate-surface-enter">
+    <section class="glass-card rounded-2xl p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center border-solar-yellow/35">
+      <div class="lg:col-span-7 flex flex-col gap-3">
+        <span class="self-start px-3 py-1 rounded-full bg-warning-container text-solar-yellow font-label text-label-sm uppercase">Offers &amp; Exclusive Rewards</span>
+        <h1 class="font-headline text-headline-lg text-ink-primary">Fuel Discounts &amp; FASTag Plans</h1>
+        <p class="font-body text-body-lg text-ink-secondary">Clear separation rule: <strong>UPI offers apply ONLY to UPI payments.</strong> FASTag monthly and annual plans apply <strong>ONLY to FASTag payments.</strong> Incompatible offers are never combined.</p>
+      </div>
+      <div class="lg:col-span-5">
+        <img src="assets/images/promo_fastag_card.jpg" alt="AI BUNK Smart FASTag Card" class="w-full h-48 object-cover rounded-xl border border-electric-blue/30">
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="font-headline text-headline-md text-energy-orange">UPI Exclusive Fuel Offer</h2>
+      <div id="upi-offers-grid" class="grid grid-cols-1 gap-5"></div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="font-headline text-headline-md text-electric-blue">FASTag Exclusive Recharge &amp; Annual Plans</h2>
+      <div id="fastag-offers-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch"></div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.initHeader('offers');
+      AIBunk.initFooter();
+      AIBunk.applySyncedLogos();
+
+      var state = AIBunk.loadState();
+      var upiOffers = state.offers.filter(function (o) { return o.appliesTo === 'UPI' && o.active; });
+      document.getElementById('upi-offers-grid').innerHTML = upiOffers.map(function (o) {
+        return '<article class="glass-card rounded-2xl p-7 border-energy-orange/45 neon-glow-orange flex flex-col md:flex-row items-start md:items-center justify-between gap-6">' +
+          '<div class="flex flex-col gap-2">' +
+            '<span class="self-start px-3.5 py-1 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-sm">' + AIBunk.escapeHtml(o.badge) + ' • UPI ONLY</span>' +
+            '<h3 class="font-headline text-headline-lg text-ink-primary">' + AIBunk.escapeHtml(o.title) + '</h3>' +
+            '<p class="font-body text-body-lg text-ink-secondary max-w-2xl">' + AIBunk.escapeHtml(o.description) + '</p>' +
+            '<p class="font-body text-body-md text-solar-yellow">' + AIBunk.escapeHtml(o.rule) + '</p>' +
+          '</div>' +
+          '<a href="payment-method.html" class="px-7 py-3 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-lg shrink-0">Use with UPI</a>' +
+        '</article>';
+      }).join('');
+
+      document.getElementById('fastag-offers-grid').innerHTML = state.plans.map(function (p) {
+        return '<article class="glass-card rounded-2xl p-6 flex flex-col justify-between gap-5 ' + (p.unlimited ? 'border-2 border-solar-yellow/60' : 'border border-electric-blue/35') + '">' +
+          '<div class="flex flex-col gap-3">' +
+            '<span class="self-start px-3 py-1 rounded-full ' + (p.unlimited ? 'bg-warning-container text-solar-yellow' : 'bg-info-container text-electric-blue') + ' font-label text-label-sm">FASTag ONLY</span>' +
+            '<h3 class="font-mono text-mono-lg text-ink-primary">' + AIBunk.escapeHtml(p.title) + '</h3>' +
+            '<p class="font-headline text-headline-md ' + (p.unlimited ? 'text-solar-yellow' : 'text-neon-green') + '">' + AIBunk.escapeHtml(p.benefit) + '</p>' +
+            '<p class="font-body text-body-md text-ink-secondary">' + AIBunk.escapeHtml(p.description) + '</p>' +
+            '<p class="font-body text-[12px] text-ink-muted border-t border-navy-border pt-2">' + AIBunk.escapeHtml(p.terms) + '</p>' +
+          '</div>' +
+          '<a href="fastag-recharge.html?plan=' + encodeURIComponent(p.id) + '" class="w-full text-center py-2.5 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-lg">Activate Plan</a>' +
+        '</article>';
+      }).join('');
+    })();
+  </script>
+</body>
+</html>
