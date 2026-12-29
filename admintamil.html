@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal (/admintamil) — AI BUNK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased">
+
+  <!-- SEPARATE ADMIN LOGIN SCREEN (Distinct from Customer Login) -->
+  <main id="admin-login-screen" class="min-h-screen flex items-center justify-center px-6 py-12">
+    <section class="w-full max-w-md glass-card rounded-2xl p-8 border-2 border-energy-orange/50 neon-glow-orange flex flex-col gap-6 animate-surface-enter">
+      <div class="flex flex-col items-center text-center gap-2">
+        <span data-brand-logo="w-16 h-16"></span>
+        <span class="px-3 py-0.5 rounded-full bg-warning-container text-solar-yellow font-mono text-[11px] uppercase tracking-widest">/admintamil • Restricted</span>
+        <h1 class="font-headline text-headline-lg text-ink-primary">Administrator Login</h1>
+        <p id="admin-login-subtitle" class="font-body text-body-md text-ink-secondary">Authorized administrators only. Customers cannot access this portal.</p>
+      </div>
+
+      <form id="admin-auth-form" class="flex flex-col gap-4">
+        <label class="font-label text-label-sm text-ink-secondary">Admin Email Address
+          <input id="adm-email" type="email" required placeholder="admin@yourdomain.com" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 text-ink-primary focus:border-energy-orange focus:ring-2 focus:ring-energy-orange/40">
+        </label>
+        <label class="font-label text-label-sm text-ink-secondary">Admin Password (min 8 chars)
+          <input id="adm-password" type="password" minlength="8" required placeholder="Enter secure password" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 text-ink-primary focus:border-energy-orange focus:ring-2 focus:ring-energy-orange/40">
+        </label>
+        <button id="adm-submit-btn" type="submit" class="w-full py-3 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-lg hover:opacity-95">
+          Sign In to Admin Console
+        </button>
+      </form>
+
+      <div class="border-t border-navy-border pt-4 flex items-center justify-between text-label-sm font-label">
+        <a href="home.html" class="text-ink-secondary hover:text-electric-blue">← Customer Website</a>
+        <span class="text-energy-orange font-mono">RBAC PROTECTED</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- PROTECTED ADMIN CONSOLE -->
+  <div id="admin-console" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar -->
+    <aside class="velvet-dark w-full lg:w-64 bg-velvet-wine/96 border-b lg:border-b-0 lg:border-r border-rose-gold/25 p-5 flex flex-col gap-5 shrink-0 lg:min-h-screen text-warm-cream">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span data-brand-logo="w-9 h-9"></span>
+          <div class="leading-none">
+            <span class="font-headline text-title-lg brand-gradient-text-light block">AI BUNK</span>
+            <span class="font-mono text-[10px] text-rose-gold uppercase">/admintamil</span>
+          </div>
+        </div>
+        <button id="adm-menu-btn" type="button" class="lg:hidden w-9 h-9 rounded-full bg-velvet-plum border border-rose-gold/30 flex items-center justify-center" aria-label="Toggle admin menu">
+          <span class="material-symbols-outlined text-warm-cream" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <nav id="adm-nav" class="hidden lg:flex flex-col gap-1" aria-label="Admin Navigation">
+        <button type="button" data-tab="overview" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">dashboard</span>Dashboard Analytics</button>
+        <button type="button" data-tab="logo" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">image</span>Website Logo</button>
+        <button type="button" data-tab="bunks" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">local_gas_station</span>Locations &amp; Bunks</button>
+        <button type="button" data-tab="qr" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">qr_code_2</span>UPI QR Codes</button>
+        <button type="button" data-tab="offers" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">loyalty</span>Offers &amp; Plans</button>
+        <button type="button" data-tab="customers" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">group</span>Customers &amp; FASTag</button>
+        <button type="button" data-tab="tx" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">receipt_long</span>Transactions &amp; Monitor</button>
+        <button type="button" data-tab="logs" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">history</span>Activity Logs</button>
+        <div class="border-t border-rose-gold/25 mt-3 pt-3 flex flex-col gap-1">
+          <a href="home.html" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-rose-gold hover:bg-velvet-plum font-label text-label-sm"><span class="material-symbols-outlined text-title-md">open_in_new</span>Customer Website</a>
+          <button type="button" id="adm-logout" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-red-300 hover:bg-velvet-plum font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">logout</span>Logout</button>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Panel -->
+    <main class="flex-1 p-6 lg:p-8 flex flex-col gap-7 max-w-[1400px] w-full mx-auto">
+      <header class="glass-card rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4 border-energy-orange/35">
+        <div>
+          <span class="font-label text-label-sm text-energy-orange uppercase tracking-wider">AI BUNK Administrator Console</span>
+          <h1 id="adm-heading" class="font-headline text-headline-lg text-ink-primary">Dashboard Analytics</h1>
+        </div>
+        <span id="adm-session-badge" class="px-3.5 py-1.5 rounded-full bg-navy-deep border border-neon-green/40 font-mono text-[12px] text-neon-green">Signed in</span>
+      </header>
+
+      <!-- TAB: Overview -->
+      <section id="panel-overview" class="adm-panel flex flex-col gap-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">Total Customers</span><p id="k-cust" class="font-mono text-mono-lg text-electric-blue tabular-nums mt-1">0</p></article>
+          <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">Total Revenue</span><p id="k-rev" class="font-mono text-mono-lg text-solar-yellow tabular-nums mt-1">₹0.00</p></article>
+          <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">Total Fuel Sales</span><p id="k-fuel" class="font-mono text-mono-lg text-ink-primary tabular-nums mt-1">0 L</p></article>
+          <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">Active Plans</span><p id="k-plans" class="font-mono text-mono-lg text-neon-green tabular-nums mt-1">0</p></article>
+          <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">Petrol Sales</span><p id="k-petrol" class="font-mono text-mono-lg text-electric-blue tabular-nums mt-1">0 L</p></article>
+          <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">Diesel Sales</span><p id="k-diesel" class="font-mono text-mono-lg text-energy-orange tabular-nums mt-1">0 L</p></article>
+          <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">FASTag Payments</span><p id="k-ft" class="font-mono text-mono-lg text-neon-green tabular-nums mt-1">0</p></article>
+          <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">UPI Payments</span><p id="k-upi" class="font-mono text-mono-lg text-solar-yellow tabular-nums mt-1">0</p></article>
+        </div>
+
+        <article class="glass-card rounded-2xl p-6 flex flex-wrap items-center gap-8">
+          <svg class="w-32 h-32 shrink-0" viewBox="0 0 100 100" aria-label="Petrol vs Diesel">
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#EAE1DC" stroke-width="14"/>
+            <circle id="k-donut-diesel" cx="50" cy="50" r="38" fill="none" stroke="#E0A98F" stroke-width="14" stroke-dasharray="0 239" transform="rotate(-90 50 50)"/>
+            <circle id="k-donut-petrol" cx="50" cy="50" r="38" fill="none" stroke="#1C0B14" stroke-width="14" stroke-dasharray="0 239" transform="rotate(-90 50 50)"/>
+          </svg>
+          <div class="flex flex-col gap-2">
+            <h2 class="font-headline text-headline-md text-ink-primary">Petrol vs Diesel Sales Ratio</h2>
+            <p id="k-petrol-lbl" class="font-body text-body-md text-electric-blue">Petrol: 0 L (0%)</p>
+            <p id="k-diesel-lbl" class="font-body text-body-md text-energy-orange">Diesel: 0 L (0%)</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB: Website Logo Management -->
+      <section id="panel-logo" class="adm-panel hidden glass-card rounded-2xl p-7 flex flex-col gap-6">
+        <div>
+          <h2 class="font-headline text-headline-md text-ink-primary">Logo Management &amp; Live Synchronization</h2>
+          <p class="font-body text-body-md text-ink-secondary">Uploading or removing the logo here updates the splash screen, navigation bar, login pages, dashboard, and digital receipts automatically.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-6">
+          <div class="w-32 h-32 rounded-2xl bg-navy-deep border border-electric-blue/40 flex items-center justify-center p-3">
+            <span data-brand-logo="w-24 h-24"></span>
+          </div>
+          <div class="flex flex-col gap-3">
+            <label class="font-label text-label-sm text-ink-secondary">Upload New Logo (PNG, JPG, WEBP, SVG)
+              <input id="logo-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="mt-2 block text-ink-secondary file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-electric-blue file:text-on-electric-blue file:font-label file:cursor-pointer">
+            </label>
+            <div class="flex gap-3">
+              <button id="btn-remove-logo" type="button" class="px-4 py-2 rounded-full border border-error text-error hover:bg-error-container font-label text-label-sm">Remove Custom Logo</button>
+            </div>
+            <p id="logo-updated-at" class="font-mono text-[12px] text-ink-muted">Using default AI BUNK emblem.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Locations & Fuel Bunks -->
+      <section id="panel-bunks" class="adm-panel hidden flex flex-col gap-6">
+        <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
+          <h2 class="font-headline text-headline-md text-ink-primary">Manage Locations</h2>
+          <form id="add-loc-form" class="flex flex-wrap gap-3">
+            <input id="new-loc-input" type="text" required placeholder="Add location name (e.g. Gobichettipalayam)" class="flex-1 min-w-[220px] rounded-lg border border-navy-border bg-navy-deep px-4 py-2 text-ink-primary">
+            <button type="submit" class="px-5 py-2 rounded-full bg-electric-blue text-on-electric-blue font-label text-label-sm">Add Location</button>
+          </form>
+          <div id="loc-chips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <form id="add-bunk-form" class="glass-card rounded-2xl p-6 flex flex-col gap-4">
+          <h2 class="font-headline text-headline-md text-ink-primary">Add Petrol Bunk</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <label class="font-label text-label-sm text-ink-secondary">Location<select name="location" id="bunk-loc-sel" required class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3 py-2 text-ink-primary"></select></label>
+            <label class="font-label text-label-sm text-ink-secondary">Bunk Name<input name="name" type="text" required placeholder="Station name" class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3 py-2 text-ink-primary"></label>
+            <label class="font-label text-label-sm text-ink-secondary">Address<input name="address" type="text" placeholder="Main Road / Bypass" class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3 py-2 text-ink-primary"></label>
+            <label class="font-label text-label-sm text-ink-secondary">Petrol Price (₹/L)<input name="petrol" type="number" step="0.01" min="1" required placeholder="0.00" class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3 py-2 font-mono text-ink-primary"></label>
+            <label class="font-label text-label-sm text-ink-secondary">Diesel Price (₹/L)<input name="diesel" type="number" step="0.01" min="1" required placeholder="0.00" class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3 py-2 font-mono text-ink-primary"></label>
+            <label class="font-label text-label-sm text-ink-secondary">Registered UPI ID<input name="upiId" type="text" required placeholder="merchant@bank" class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3 py-2 font-mono text-ink-primary"></label>
+          </div>
+          <button type="submit" class="self-end px-6 py-2.5 rounded-full bg-gradient-to-r from-neon-green to-electric-blue text-on-neon-green font-label text-label-sm">Save Petrol Bunk</button>
+        </form>
+
+        <div id="bunks-editor-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- TAB: Per-Bunk UPI QR Code Management -->
+      <section id="panel-qr" class="adm-panel hidden flex flex-col gap-6">
+        <div class="glass-card rounded-2xl p-6 flex flex-col gap-3">
+          <h2 class="font-headline text-headline-md text-ink-primary">Global FASTag Recharge UPI ID</h2>
+          <form id="ft-upi-form" class="flex flex-wrap gap-3">
+            <input id="ft-upi-input" type="text" required class="flex-1 min-w-[220px] rounded-lg border border-navy-border bg-navy-deep px-4 py-2 font-mono text-solar-yellow">
+            <button type="submit" class="px-5 py-2 rounded-full bg-solar-yellow text-on-solar-yellow font-label text-label-sm">Save Recharge UPI</button>
+          </form>
+        </div>
+        <div id="qr-editor-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- TAB: Offers & Plans (Full Add / Edit / Delete CRUD) -->
+      <section id="panel-offers" class="adm-panel hidden flex flex-col gap-6">
+        <!-- Add / Edit Offer -->
+        <div class="glass-card rounded-2xl p-6 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-headline text-headline-md text-ink-primary">Manage Discount Offers</h2>
+              <p class="font-body text-body-md text-ink-secondary">Add new offers, edit discounts, toggle active status, or delete offers. Changes sync live to Offers &amp; Checkout.</p>
+            </div>
+          </div>
+
+          <form id="offer-crud-form" class="rounded-xl bg-navy-deep border border-navy-border p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <input type="hidden" name="editId" value="">
+            <label class="font-label text-label-sm text-ink-secondary">Offer Title
+              <input name="title" type="text" required placeholder="e.g. 12% Weekend UPI Discount" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 text-ink-primary">
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary">Badge Label
+              <input name="badge" type="text" required placeholder="e.g. 12% OFF" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 text-ink-primary">
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary">Applies To
+              <select name="appliesTo" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 text-ink-primary">
+                <option value="UPI">UPI ONLY</option>
+                <option value="FASTag">FASTag ONLY</option>
+              </select>
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary">Discount Percent (%)
+              <input name="discountPercent" type="number" min="0" max="50" step="0.5" required value="10" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 font-mono text-ink-primary">
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary sm:col-span-2">Description
+              <input name="description" type="text" required placeholder="Short customer-facing offer summary" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 text-ink-primary">
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary sm:col-span-2">Compatibility Rule
+              <input name="rule" type="text" placeholder="e.g. Cannot be combined with FASTag plans." class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 text-ink-primary">
+            </label>
+            <div class="flex items-end justify-end gap-2">
+              <button type="button" id="offer-cancel-edit" class="hidden px-4 py-2 rounded-full border border-navy-border text-ink-secondary font-label text-label-sm">Cancel</button>
+              <button type="submit" id="offer-submit-btn" class="px-5 py-2 rounded-full bg-gradient-to-r from-rose-gold to-soft-copper text-velvet-wine font-label text-label-sm">Add Offer</button>
+            </div>
+          </form>
+
+          <div id="offers-editor" class="flex flex-col gap-3"></div>
+        </div>
+
+        <!-- Add / Edit Recharge Plans -->
+        <div class="glass-card rounded-2xl p-6 flex flex-col gap-5">
+          <div>
+            <h2 class="font-headline text-headline-md text-ink-primary">Manage FASTag Recharge &amp; Annual Plans</h2>
+            <p class="font-body text-body-md text-ink-secondary">Add new monthly/yearly plans or edit existing pricing, per-liter discounts, validity, and terms.</p>
+          </div>
+
+          <form id="plan-crud-form" class="rounded-xl bg-navy-deep border border-navy-border p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <input type="hidden" name="editId" value="">
+            <label class="font-label text-label-sm text-ink-secondary">Plan Tag / Label
+              <input name="label" type="text" required placeholder="e.g. PLAN 4 • FLEET" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 text-ink-primary">
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary">Plan Title
+              <input name="title" type="text" required placeholder="e.g. ₹20,000 / MONTH" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 text-ink-primary">
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary">Benefit Highlight
+              <input name="benefit" type="text" required placeholder="e.g. ₹6 Per Liter Discount" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 text-ink-primary">
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary">Recharge Amount (₹)
+              <input name="amount" type="number" min="100" step="100" required placeholder="5000" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 font-mono text-ink-primary">
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary">Discount Per Liter (₹)
+              <input name="discountPerLiter" type="number" min="0" step="0.5" value="0" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 font-mono text-ink-primary">
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary">Validity (Days)
+              <input name="validityDays" type="number" min="1" required value="30" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 font-mono text-ink-primary">
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary">Validity Label
+              <input name="validityLabel" type="text" required placeholder="e.g. 1 Month" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 text-ink-primary">
+            </label>
+            <label class="inline-flex items-center gap-2 self-end pb-2.5 font-label text-label-sm text-ink-secondary">
+              <input name="unlimited" type="checkbox" class="rounded bg-warm-cream border-navy-border text-neon-green">Unlimited Plan
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary sm:col-span-2">Description
+              <input name="description" type="text" required placeholder="Customer-facing plan description" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 text-ink-primary">
+            </label>
+            <label class="font-label text-label-sm text-ink-secondary sm:col-span-2">Terms &amp; Fair-Use Policy
+              <input name="terms" type="text" required placeholder="Eligibility & fair-use rules" class="mt-1 w-full rounded-lg border border-navy-border bg-warm-cream px-3 py-2 text-ink-primary">
+            </label>
+            <div class="sm:col-span-2 lg:col-span-4 flex justify-end gap-2">
+              <button type="button" id="plan-cancel-edit" class="hidden px-4 py-2 rounded-full border border-navy-border text-ink-secondary font-label text-label-sm">Cancel</button>
+              <button type="submit" id="plan-submit-btn" class="px-6 py-2 rounded-full bg-gradient-to-r from-neon-green to-electric-blue text-on-neon-green font-label text-label-sm">Add Plan</button>
+            </div>
+          </form>
+
+          <div id="plans-editor" class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB: Customers & FASTag Accounts -->
+      <section id="panel-customers" class="adm-panel hidden glass-card rounded-2xl p-6 flex flex-col gap-4">
+        <h2 class="font-headline text-headline-md text-ink-primary">Registered Customers &amp; FASTag Test Accounts</h2>
+        <div class="overflow-x-auto rounded-xl border border-navy-border">
+          <table class="w-full text-left border-collapse text-[13px]">
+            <thead class="bg-navy-deep border-b border-navy-border text-ink-muted uppercase font-label text-[11px]">
+              <tr><th class="px-4 py-3">Name</th><th class="px-4 py-3">Email</th><th class="px-4 py-3">Vehicle</th><th class="px-4 py-3">FASTag No.</th><th class="px-4 py-3">Balance (Simulated)</th><th class="px-4 py-3">Adjust</th></tr>
+            </thead>
+            <tbody id="cust-tbody" class="divide-y divide-navy-border/60"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: Transactions & Dispensing Monitor -->
+      <section id="panel-tx" class="adm-panel hidden flex flex-col gap-6">
+        <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
+          <h2 class="font-headline text-headline-md text-ink-primary">All Transactions</h2>
+          <div class="overflow-x-auto rounded-xl border border-navy-border">
+            <table class="w-full text-left border-collapse text-[13px]">
+              <thead class="bg-navy-deep border-b border-navy-border text-ink-muted uppercase font-label text-[11px]">
+                <tr><th class="px-3 py-3">ID</th><th class="px-3 py-3">Customer</th><th class="px-3 py-3">Bunk</th><th class="px-3 py-3">Fuel / L</th><th class="px-3 py-3">Method</th><th class="px-3 py-3">Amount</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Dispensing</th></tr>
+              </thead>
+              <tbody id="adm-tx-tbody" class="divide-y divide-navy-border/60"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-6 flex flex-col gap-3">
+          <h2 class="font-headline text-headline-md text-ink-primary">Simulated Dispensing Monitor</h2>
+          <div id="disp-logs" class="flex flex-col gap-2 text-body-md text-ink-secondary">No dispensing events recorded yet.</div>
+        </div>
+      </section>
+
+      <!-- TAB: Admin Activity Logs -->
+      <section id="panel-logs" class="adm-panel hidden glass-card rounded-2xl p-6 flex flex-col gap-4">
+        <h2 class="font-headline text-headline-md text-ink-primary">Admin Activity Audit Logs</h2>
+        <div id="logs-list" class="flex flex-col gap-2 font-mono text-[12px]"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      var state = AIBunk.loadState();
+      AIBunk.applySyncedLogos(state);
+
+      var loginScreen = document.getElementById('admin-login-screen');
+      var consoleWrap = document.getElementById('admin-console');
+
+      document.getElementById('admin-login-subtitle').textContent = 'Authorized Administrator login only. Unauthorized emails and passwords are rejected.';
+      document.getElementById('adm-submit-btn').textContent = 'Sign In to Admin Console';
+
+      function showConsole() {
+        loginScreen.classList.add('hidden');
+        consoleWrap.classList.remove('hidden');
+        document.getElementById('adm-session-badge').textContent = state.adminSession.email;
+        AIBunk.applySyncedLogos(state);
+        switchTab('overview');
+        renderAll();
+      }
+
+      if (state.adminSession && state.adminSession.email === AIBunk.AUTHORIZED_ADMIN_EMAIL) {
+        showConsole();
+      } else {
+        state.adminSession = null;
+      }
+
+      document.getElementById('admin-auth-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var email = document.getElementById('adm-email').value.trim().toLowerCase();
+        var pw = document.getElementById('adm-password').value;
+        var hash = await AIBunk.hashPassword(pw, 'ai-bunk-admin-salt');
+
+        if (email !== AIBunk.AUTHORIZED_ADMIN_EMAIL || hash !== AIBunk.AUTHORIZED_ADMIN_HASH) {
+          AIBunk.showToast('Unauthorized: Only authorized administrator credentials are allowed.', 'error');
+          return;
+        }
+        state.adminSession = {
+          adminId: 'ADM-ROOT',
+          email: AIBunk.AUTHORIZED_ADMIN_EMAIL,
+          role: 'SUPER_ADMIN',
+          loginAt: AIBunk.formatDateTime(new Date())
+        };
+        AIBunk.logAdminActivity(state, 'Authorized administrator signed in.');
+        AIBunk.saveState(state);
+        AIBunk.showToast('Welcome, Administrator.');
+        showConsole();
+      });
+
+      document.getElementById('adm-logout').addEventListener('click', function () {
+        AIBunk.logAdminActivity(state, 'Admin signed out.');
+        state.adminSession = null;
+        AIBunk.saveState(state);
+        consoleWrap.classList.add('hidden');
+        loginScreen.classList.remove('hidden');
+      });
+
+      document.getElementById('adm-menu-btn').addEventListener('click', function () {
+        document.getElementById('adm-nav').classList.toggle('hidden');
+      });
+
+      function switchTab(tab) {
+        var titles = {
+          overview: 'Dashboard Analytics', logo: 'Website Logo Sync', bunks: 'Locations & Fuel Bunks',
+          qr: 'UPI QR Code Management', offers: 'Offers & Recharge Plans', customers: 'Customers & FASTag',
+          tx: 'Transactions & Dispensing', logs: 'Activity Audit Logs'
+        };
+        document.getElementById('adm-heading').textContent = titles[tab] || titles.overview;
+        document.querySelectorAll('.adm-panel').forEach(function (p) { p.classList.toggle('hidden', p.id !== 'panel-' + tab); });
+        document.querySelectorAll('.adm-tab').forEach(function (b) {
+          var active = b.getAttribute('data-tab') === tab;
+          b.className = active
+            ? 'adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg bg-gradient-to-r from-rose-gold to-soft-copper text-velvet-wine font-label text-label-sm text-left'
+            : 'adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg text-blush-pearl/85 hover:bg-velvet-plum hover:text-warm-cream font-label text-label-sm text-left';
+        });
+      }
+
+      document.querySelectorAll('.adm-tab').forEach(function (b) {
+        b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+      });
+
+      function renderOverview() {
+        var ok = state.transactions.filter(function (t) { return t.status === 'SUCCESS'; });
+        var rev = 0, pL = 0, dL = 0, ft = 0, up = 0;
+        ok.forEach(function (t) {
+          rev += Number(t.amountPaid) || 0;
+          if (t.fuelType === 'Diesel') dL += Number(t.liters) || 0; else pL += Number(t.liters) || 0;
+          if (t.paymentMethod === 'FASTag') ft++; else up++;
+        });
+        var activeSubs = state.subscriptions.filter(function (s) { return s.status === 'ACTIVE'; }).length;
+        var tot = pL + dL;
+        var pPct = tot ? Math.round((pL / tot) * 100) : 0;
+        var dPct = tot ? (100 - pPct) : 0;
+        var circ = 2 * Math.PI * 38;
+
+        document.getElementById('k-cust').textContent = state.users.length;
+        document.getElementById('k-rev').textContent = AIBunk.formatINR(rev);
+        document.getElementById('k-fuel').textContent = tot.toFixed(1) + ' L';
+        document.getElementById('k-plans').textContent = activeSubs;
+        document.getElementById('k-petrol').textContent = pL.toFixed(1) + ' L';
+        document.getElementById('k-diesel').textContent = dL.toFixed(1) + ' L';
+        document.getElementById('k-ft').textContent = ft;
+        document.getElementById('k-upi').textContent = up;
+        document.getElementById('k-donut-diesel').setAttribute('stroke-dasharray', (tot ? circ.toFixed(1) : '0') + ' ' + circ.toFixed(1));
+        document.getElementById('k-donut-petrol').setAttribute('stroke-dasharray', ((pPct / 100) * circ).toFixed(1) + ' ' + circ.toFixed(1));
+        document.getElementById('k-petrol-lbl').textContent = 'Petrol: ' + pL.toFixed(1) + ' L (' + pPct + '%)';
+        document.getElementById('k-diesel-lbl').textContent = 'Diesel: ' + dL.toFixed(1) + ' L (' + dPct + '%)';
+      }
+
+      /* Logo Upload */
+      document.getElementById('logo-file-input').addEventListener('change', function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          state.adminSettings.websiteLogoDataUrl = reader.result;
+          state.adminSettings.updatedAt = AIBunk.formatDateTime(new Date());
+          AIBunk.logAdminActivity(state, 'Uploaded new AI BUNK logo (' + file.name + ').');
+          AIBunk.saveState(state);
+          AIBunk.applySyncedLogos(state);
+          document.getElementById('logo-updated-at').textContent = 'Synced globally • Updated ' + state.adminSettings.updatedAt;
+          AIBunk.showToast('Logo updated across entire website!');
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('btn-remove-logo').addEventListener('click', function () {
+        state.adminSettings.websiteLogoDataUrl = '';
+        state.adminSettings.updatedAt = AIBunk.formatDateTime(new Date());
+        AIBunk.logAdminActivity(state, 'Removed custom logo; restored default emblem.');
+        AIBunk.saveState(state);
+        AIBunk.applySyncedLogos(state);
+        document.getElementById('logo-updated-at').textContent = 'Using default AI BUNK emblem.';
+        AIBunk.showToast('Default logo restored.');
+      });
+
+      /* Locations & Bunks */
+      function renderLocationsAndBunks() {
+        document.getElementById('bunk-loc-sel').innerHTML = state.locations.map(function (l) {
+          return '<option value="' + AIBunk.escapeHtml(l) + '">' + AIBunk.escapeHtml(l) + '</option>';
+        }).join('');
+
+        document.getElementById('loc-chips').innerHTML = state.locations.map(function (l) {
+          return '<span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-navy-deep border border-navy-border text-ink-primary font-label text-label-sm">' +
+            AIBunk.escapeHtml(l) +
+            '<button type="button" data-rm-loc="' + AIBunk.escapeHtml(l) + '" class="rm-loc-btn text-error hover:opacity-80" aria-label="Remove ' + AIBunk.escapeHtml(l) + '">×</button></span>';
+        }).join('');
+        document.querySelectorAll('.rm-loc-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var loc = b.getAttribute('data-rm-loc');
+            state.locations = state.locations.filter(function (x) { return x !== loc; });
+            AIBunk.logAdminActivity(state, 'Removed location: ' + loc);
+            AIBunk.saveState(state);
+            renderLocationsAndBunks();
+          });
+        });
+
+        document.getElementById('bunks-editor-grid').innerHTML = state.bunks.map(function (b) {
+          return '<form data-bid="' + AIBunk.escapeHtml(b.id) + '" class="b-edit glass-card rounded-xl p-5 flex flex-col gap-3">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div><h3 class="font-title text-title-md text-ink-primary">' + AIBunk.escapeHtml(b.name) + '</h3>' +
+              '<span class="text-[12px] text-ink-muted">' + AIBunk.escapeHtml(b.location) + ' • Updated ' + AIBunk.escapeHtml(b.lastUpdated || '—') + '</span></div>' +
+              '<button type="button" data-del-b="' + AIBunk.escapeHtml(b.id) + '" class="del-b text-error hover:underline text-label-sm">Delete</button>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-3">' +
+              '<label class="text-[12px] text-ink-muted">Petrol (₹/L)<input name="petrol" type="number" step="0.01" value="' + b.petrolPrice + '" class="mt-1 w-full rounded bg-navy-deep border border-navy-border px-2.5 py-1.5 font-mono text-electric-blue"></label>' +
+              '<label class="text-[12px] text-ink-muted">Diesel (₹/L)<input name="diesel" type="number" step="0.01" value="' + b.dieselPrice + '" class="mt-1 w-full rounded bg-navy-deep border border-navy-border px-2.5 py-1.5 font-mono text-energy-orange"></label>' +
+            '</div>' +
+            '<label class="text-[12px] text-ink-muted">UPI ID<input name="upi" type="text" value="' + AIBunk.escapeHtml(b.upiId || '') + '" class="mt-1 w-full rounded bg-navy-deep border border-navy-border px-2.5 py-1.5 font-mono text-solar-yellow"></label>' +
+            '<div class="flex items-center justify-between pt-1">' +
+              '<label class="inline-flex items-center gap-2 text-[12px] text-ink-secondary"><input name="avail" type="checkbox" ' + (b.fuelAvailable ? 'checked' : '') + ' class="rounded bg-navy-deep border-navy-border text-neon-green">Fuel Available</label>' +
+              '<button type="submit" class="px-4 py-1.5 rounded-full bg-electric-blue text-on-electric-blue font-label text-[12px]">Update Bunk</button>' +
+            '</div>' +
+          '</form>';
+        }).join('') || '<p class="text-ink-muted">No petrol bunks added yet.</p>';
+
+        document.querySelectorAll('.b-edit').forEach(function (f) {
+          f.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var b = AIBunk.getBunkById(state, f.getAttribute('data-bid'));
+            if (!b) return;
+            b.petrolPrice = Math.round(parseFloat(f.elements.petrol.value) * 100) / 100;
+            b.dieselPrice = Math.round(parseFloat(f.elements.diesel.value) * 100) / 100;
+            b.upiId = f.elements.upi.value.trim();
+            b.fuelAvailable = f.elements.avail.checked;
+            b.lastUpdated = AIBunk.formatDateTime(new Date());
+            AIBunk.logAdminActivity(state, 'Updated rates/UPI for ' + b.name + ' (' + b.location + ').');
+            AIBunk.saveState(state);
+            renderLocationsAndBunks();
+            renderQR();
+            AIBunk.showToast('Updated ' + b.name);
+          });
+        });
+        document.querySelectorAll('.del-b').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-del-b');
+            state.bunks = state.bunks.filter(function (x) { return x.id !== id; });
+            AIBunk.logAdminActivity(state, 'Deleted bunk #' + id);
+            AIBunk.saveState(state);
+            renderLocationsAndBunks();
+            renderQR();
+          });
+        });
+      }
+
+      document.getElementById('add-loc-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var loc = document.getElementById('new-loc-input').value.trim();
+        if (!loc || state.locations.indexOf(loc) !== -1) return;
+        state.locations.push(loc);
+        AIBunk.logAdminActivity(state, 'Added location: ' + loc);
+        AIBunk.saveState(state);
+        document.getElementById('new-loc-input').value = '';
+        renderLocationsAndBunks();
+      });
+
+      document.getElementById('add-bunk-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var f = e.target;
+        var b = {
+          id: 'bunk-' + Date.now(),
+          name: f.elements.name.value.trim(),
+          location: f.elements.location.value,
+          address: f.elements.address.value.trim(),
+          fuelAvailable: true,
+          petrolPrice: Math.round(parseFloat(f.elements.petrol.value) * 100) / 100,
+          dieselPrice: Math.round(parseFloat(f.elements.diesel.value) * 100) / 100,
+          upiId: f.elements.upiId.value.trim(),
+          qrImageDataUrl: '',
+          lastUpdated: AIBunk.formatDateTime(new Date())
+        };
+        state.bunks.push(b);
+        AIBunk.logAdminActivity(state, 'Added petrol bunk: ' + b.name + ' (' + b.location + ').');
+        AIBunk.saveState(state);
+        f.reset();
+        renderLocationsAndBunks();
+        renderQR();
+        AIBunk.showToast('Added ' + b.name);
+      });
+
+      /* UPI QR Code Management */
+      function renderQR() {
+        document.getElementById('ft-upi-input').value = state.fastagRechargeUpiId;
+        document.getElementById('qr-editor-grid').innerHTML = state.bunks.map(function (b) {
+          var img = b.qrImageDataUrl
+            ? '<img src="' + b.qrImageDataUrl + '" alt="QR" class="w-28 h-28 object-contain rounded-lg bg-white p-1">'
+            : '<div class="w-28 h-28 rounded-lg bg-navy-deep border border-dashed border-navy-border flex items-center justify-center text-[11px] text-ink-muted text-center p-2">No QR uploaded</div>';
+          return '<article class="glass-card rounded-xl p-5 flex flex-col gap-4">' +
+            '<div class="flex items-start justify-between"><div><h3 class="font-title text-title-md text-ink-primary">' + AIBunk.escapeHtml(b.name) + '</h3><span class="font-mono text-[12px] text-solar-yellow">' + AIBunk.escapeHtml(b.upiId) + '</span></div></div>' +
+            '<div class="flex flex-wrap items-center gap-4">' + img +
+              '<div class="flex flex-col gap-2">' +
+                '<input type="file" accept="image/*" data-qr-up="' + AIBunk.escapeHtml(b.id) + '" class="qr-up text-[12px] text-ink-secondary file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-solar-yellow file:text-on-solar-yellow file:font-label">' +
+                '<button type="button" data-qr-del="' + AIBunk.escapeHtml(b.id) + '" class="qr-del self-start px-3 py-1 rounded-full border border-error text-error text-[12px]">Delete QR</button>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('') || '<p class="text-ink-muted">Add a petrol bunk first to upload its UPI QR code.</p>';
+
+        document.querySelectorAll('.qr-up').forEach(function (inp) {
+          inp.addEventListener('change', function (e) {
+            var file = e.target.files[0];
+            if (!file) return;
+            var bid = inp.getAttribute('data-qr-up');
+            var reader = new FileReader();
+            reader.onload = function () {
+              var b = AIBunk.getBunkById(state, bid);
+              if (!b) return;
+              b.qrImageDataUrl = reader.result;
+              b.lastUpdated = AIBunk.formatDateTime(new Date());
+              AIBunk.logAdminActivity(state, 'Uploaded UPI QR code for ' + b.name + '.');
+              AIBunk.saveState(state);
+              renderQR();
+              AIBunk.showToast('QR code synced to payment page for ' + b.name);
+            };
+            reader.readAsDataURL(file);
+          });
+        });
+        document.querySelectorAll('.qr-del').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var b = AIBunk.getBunkById(state, btn.getAttribute('data-qr-del'));
+            if (!b) return;
+            b.qrImageDataUrl = '';
+            AIBunk.logAdminActivity(state, 'Deleted UPI QR code for ' + b.name + '.');
+            AIBunk.saveState(state);
+            renderQR();
+          });
+        });
+      }
+
+      document.getElementById('ft-upi-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        state.fastagRechargeUpiId = document.getElementById('ft-upi-input').value.trim();
+        AIBunk.logAdminActivity(state, 'Updated FASTag Recharge UPI ID to ' + state.fastagRechargeUpiId);
+        AIBunk.saveState(state);
+        AIBunk.showToast('Updated FASTag Recharge UPI ID.');
+      });
+
+      /* Offers & Plans Full CRUD */
+      var offerForm = document.getElementById('offer-crud-form');
+      var offerCancel = document.getElementById('offer-cancel-edit');
+      var offerSubmit = document.getElementById('offer-submit-btn');
+
+      var planForm = document.getElementById('plan-crud-form');
+      var planCancel = document.getElementById('plan-cancel-edit');
+      var planSubmit = document.getElementById('plan-submit-btn');
+
+      function resetOfferForm() {
+        offerForm.reset();
+        offerForm.elements.editId.value = '';
+        offerSubmit.textContent = 'Add Offer';
+        offerCancel.classList.add('hidden');
+      }
+
+      function resetPlanForm() {
+        planForm.reset();
+        planForm.elements.editId.value = '';
+        planSubmit.textContent = 'Add Plan';
+        planCancel.classList.add('hidden');
+      }
+
+      offerCancel.addEventListener('click', resetOfferForm);
+      planCancel.addEventListener('click', resetPlanForm);
+
+      offerForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var f = offerForm.elements;
+        var editId = f.editId.value;
+        var data = {
+          id: editId || ('offer-' + Date.now()),
+          title: f.title.value.trim(),
+          badge: f.badge.value.trim(),
+          appliesTo: f.appliesTo.value,
+          discountPercent: Math.max(0, Math.min(50, Number(f.discountPercent.value) || 0)),
+          description: f.description.value.trim(),
+          rule: f.rule.value.trim() || (f.appliesTo.value + ' payments ONLY. Cannot be combined with incompatible offers.'),
+          active: true
+        };
+        if (editId) {
+          var idx = state.offers.findIndex(function (x) { return x.id === editId; });
+          if (idx >= 0) {
+            data.active = state.offers[idx].active;
+            state.offers[idx] = data;
+          }
+          AIBunk.logAdminActivity(state, 'Edited offer: ' + data.title);
+          AIBunk.showToast('Offer updated.');
+        } else {
+          state.offers.push(data);
+          AIBunk.logAdminActivity(state, 'Added new offer: ' + data.title);
+          AIBunk.showToast('New offer added.');
+        }
+        AIBunk.saveState(state);
+        resetOfferForm();
+        renderOffersAndPlans();
+      });
+
+      planForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var f = planForm.elements;
+        var editId = f.editId.value;
+        var data = {
+          id: editId || ('plan-' + Date.now()),
+          label: f.label.value.trim(),
+          title: f.title.value.trim(),
+          benefit: f.benefit.value.trim(),
+          amount: Math.max(100, Number(f.amount.value) || 0),
+          discountPerLiter: Math.max(0, Number(f.discountPerLiter.value) || 0),
+          validityDays: Math.max(1, parseInt(f.validityDays.value, 10) || 30),
+          validityLabel: f.validityLabel.value.trim(),
+          fastagOnly: true,
+          unlimited: f.unlimited.checked,
+          description: f.description.value.trim(),
+          terms: f.terms.value.trim()
+        };
+        if (editId) {
+          var idx = state.plans.findIndex(function (x) { return x.id === editId; });
+          if (idx >= 0) state.plans[idx] = data;
+          AIBunk.logAdminActivity(state, 'Edited plan: ' + data.title);
+          AIBunk.showToast('Plan updated.');
+        } else {
+          state.plans.push(data);
+          AIBunk.logAdminActivity(state, 'Added new plan: ' + data.title);
+          AIBunk.showToast('New plan added.');
+        }
+        AIBunk.saveState(state);
+        resetPlanForm();
+        renderOffersAndPlans();
+      });
+
+      function renderOffersAndPlans() {
+        document.getElementById('offers-editor').innerHTML = state.offers.length ? state.offers.map(function (o) {
+          return '<div class="rounded-xl bg-navy-deep border border-navy-border p-4 flex flex-wrap items-center justify-between gap-3">' +
+            '<div class="flex flex-col gap-0.5">' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="px-2.5 py-0.5 rounded-full bg-warning-container text-solar-yellow font-label text-[11px]">' + AIBunk.escapeHtml(o.badge) + '</span>' +
+                '<h3 class="font-title text-ink-primary">' + AIBunk.escapeHtml(o.title) + '</h3>' +
+              '</div>' +
+              '<span class="text-[12px] text-ink-secondary">' + AIBunk.escapeHtml(o.description) + '</span>' +
+              '<span class="text-[11px] text-solar-yellow">Applies to: ' + AIBunk.escapeHtml(o.appliesTo) + ' ONLY • ' + Number(o.discountPercent) + '%</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+              '<label class="inline-flex items-center gap-1.5 text-[12px] mr-1"><input type="checkbox" ' + (o.active ? 'checked' : '') + ' data-offer-act="' + AIBunk.escapeHtml(o.id) + '" class="offer-act rounded bg-warm-cream border-navy-border text-neon-green">Active</label>' +
+              '<button type="button" data-offer-edit="' + AIBunk.escapeHtml(o.id) + '" class="offer-edit px-3 py-1 rounded-full border border-electric-blue text-electric-blue font-label text-[12px]">Edit</button>' +
+              '<button type="button" data-offer-del="' + AIBunk.escapeHtml(o.id) + '" class="offer-del px-3 py-1 rounded-full border border-error text-error font-label text-[12px]">Delete</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') : '<p class="text-ink-muted text-body-md">No offers configured yet.</p>';
+
+        document.querySelectorAll('.offer-act').forEach(function (chk) {
+          chk.addEventListener('change', function () {
+            var o = state.offers.find(function (x) { return x.id === chk.getAttribute('data-offer-act'); });
+            if (o) { o.active = chk.checked; AIBunk.saveState(state); }
+          });
+        });
+        document.querySelectorAll('.offer-edit').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var o = state.offers.find(function (x) { return x.id === btn.getAttribute('data-offer-edit'); });
+            if (!o) return;
+            offerForm.elements.editId.value = o.id;
+            offerForm.elements.title.value = o.title;
+            offerForm.elements.badge.value = o.badge;
+            offerForm.elements.appliesTo.value = o.appliesTo;
+            offerForm.elements.discountPercent.value = o.discountPercent;
+            offerForm.elements.description.value = o.description;
+            offerForm.elements.rule.value = o.rule || '';
+            offerSubmit.textContent = 'Save Offer';
+            offerCancel.classList.remove('hidden');
+            offerForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        });
+        document.querySelectorAll('.offer-del').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-offer-del');
+            state.offers = state.offers.filter(function (x) { return x.id !== id; });
+            AIBunk.logAdminActivity(state, 'Deleted offer #' + id);
+            AIBunk.saveState(state);
+            renderOffersAndPlans();
+            AIBunk.showToast('Offer deleted.');
+          });
+        });
+
+        document.getElementById('plans-editor').innerHTML = state.plans.length ? state.plans.map(function (p) {
+          return '<div class="rounded-xl bg-navy-deep border border-navy-border p-4 flex flex-col justify-between gap-3">' +
+            '<div class="flex flex-col gap-1.5">' +
+              '<span class="text-[11px] text-electric-blue uppercase">' + AIBunk.escapeHtml(p.label) + '</span>' +
+              '<h3 class="font-mono text-ink-primary">' + AIBunk.escapeHtml(p.title) + '</h3>' +
+              '<p class="text-neon-green text-body-md font-semibold">' + AIBunk.escapeHtml(p.benefit) + '</p>' +
+              '<p class="text-[12px] text-ink-secondary">' + AIBunk.escapeHtml(p.description) + '</p>' +
+              '<span class="text-[11px] text-ink-muted">Validity: ' + AIBunk.escapeHtml(p.validityLabel) + ' • ' + (p.unlimited ? 'UNLIMITED' : '₹' + p.discountPerLiter + '/L off') + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-2 pt-2 border-t border-navy-border">' +
+              '<button type="button" data-plan-edit="' + AIBunk.escapeHtml(p.id) + '" class="plan-edit flex-1 py-1.5 rounded-full border border-electric-blue text-electric-blue font-label text-[12px]">Edit</button>' +
+              '<button type="button" data-plan-del="' + AIBunk.escapeHtml(p.id) + '" class="plan-del flex-1 py-1.5 rounded-full border border-error text-error font-label text-[12px]">Delete</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') : '<p class="text-ink-muted text-body-md">No plans configured yet.</p>';
+
+        document.querySelectorAll('.plan-edit').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var p = state.plans.find(function (x) { return x.id === btn.getAttribute('data-plan-edit'); });
+            if (!p) return;
+            planForm.elements.editId.value = p.id;
+            planForm.elements.label.value = p.label;
+            planForm.elements.title.value = p.title;
+            planForm.elements.benefit.value = p.benefit;
+            planForm.elements.amount.value = p.amount;
+            planForm.elements.discountPerLiter.value = p.discountPerLiter;
+            planForm.elements.validityDays.value = p.validityDays;
+            planForm.elements.validityLabel.value = p.validityLabel;
+            planForm.elements.unlimited.checked = Boolean(p.unlimited);
+            planForm.elements.description.value = p.description;
+            planForm.elements.terms.value = p.terms;
+            planSubmit.textContent = 'Save Plan';
+            planCancel.classList.remove('hidden');
+            planForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        });
+        document.querySelectorAll('.plan-del').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-plan-del');
+            state.plans = state.plans.filter(function (x) { return x.id !== id; });
+            AIBunk.logAdminActivity(state, 'Deleted plan #' + id);
+            AIBunk.saveState(state);
+            renderOffersAndPlans();
+            AIBunk.showToast('Plan deleted.');
+          });
+        });
+      }
+
+      function renderCustomers() {
+        document.getElementById('cust-tbody').innerHTML = state.users.length ? state.users.map(function (u) {
+          return '<tr><td class="px-4 py-3 text-ink-primary">' + AIBunk.escapeHtml(u.fullName) + '</td>' +
+            '<td class="px-4 py-3 text-ink-secondary">' + AIBunk.escapeHtml(u.email) + '</td>' +
+            '<td class="px-4 py-3 font-mono">' + AIBunk.escapeHtml(u.vehicleNumber) + '</td>' +
+            '<td class="px-4 py-3 font-mono text-electric-blue">' + AIBunk.escapeHtml(u.fastagNumber) + '</td>' +
+            '<td class="px-4 py-3 font-mono text-neon-green">' + AIBunk.formatINR(u.fastagBalance) + '</td>' +
+            '<td class="px-4 py-3"><button type="button" data-topup="' + AIBunk.escapeHtml(u.id) + '" class="topup-u px-3 py-1 rounded-full bg-info-container text-electric-blue text-[11px]">+₹1,000 Test</button></td></tr>';
+        }).join('') : '<tr><td colspan="6" class="px-4 py-8 text-center text-ink-muted">No registered customers yet.</td></tr>';
+        document.querySelectorAll('.topup-u').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var u = state.users.find(function (x) { return x.id === b.getAttribute('data-topup'); });
+            if (!u) return;
+            u.fastagBalance = Math.round((u.fastagBalance + 1000) * 100) / 100;
+            AIBunk.logAdminActivity(state, 'Credited ₹1,000 simulated test balance to ' + u.email);
+            AIBunk.saveState(state);
+            renderCustomers();
+          });
+        });
+      }
+
+      function renderTxAndLogs() {
+        document.getElementById('adm-tx-tbody').innerHTML = state.transactions.length ? state.transactions.map(function (t) {
+          return '<tr><td class="px-3 py-3 font-mono text-electric-blue">' + AIBunk.escapeHtml(t.id) + '</td>' +
+            '<td class="px-3 py-3">' + AIBunk.escapeHtml(t.customerName) + '</td>' +
+            '<td class="px-3 py-3">' + AIBunk.escapeHtml(t.bunkName + ', ' + t.location) + '</td>' +
+            '<td class="px-3 py-3 font-mono">' + AIBunk.escapeHtml(t.fuelType + ' ' + Number(t.liters).toFixed(2) + 'L') + '</td>' +
+            '<td class="px-3 py-3">' + AIBunk.escapeHtml(t.paymentMethod) + '</td>' +
+            '<td class="px-3 py-3 font-mono text-solar-yellow">' + AIBunk.formatINR(t.amountPaid) + '</td>' +
+            '<td class="px-3 py-3 font-mono text-[11px]">' + AIBunk.escapeHtml(t.status) + '</td>' +
+            '<td class="px-3 py-3 font-mono text-[11px]">' + AIBunk.escapeHtml(t.dispensingStatus || 'LOCKED') + '</td></tr>';
+        }).join('') : '<tr><td colspan="8" class="px-4 py-8 text-center text-ink-muted">No transactions yet.</td></tr>';
+
+        document.getElementById('disp-logs').innerHTML = state.dispensingLogs.length
+          ? state.dispensingLogs.map(function (d) {
+              return '<div class="rounded-lg bg-navy-deep border border-navy-border px-4 py-2 font-mono text-[12px]">' +
+                AIBunk.escapeHtml(d.completedAt + ' • ' + d.txId + ' • ' + d.bunkName + ' • ' + d.fuelType + ' ' + d.liters + ' L • ' + d.status) + '</div>';
+            }).join('')
+          : 'No dispensing events recorded yet.';
+
+        document.getElementById('logs-list').innerHTML = state.adminActivityLogs.length
+          ? state.adminActivityLogs.map(function (l) {
+              return '<div class="rounded-lg bg-navy-deep border border-navy-border px-4 py-2 text-ink-secondary">' +
+                '<span class="text-solar-yellow">' + AIBunk.escapeHtml(l.createdAt) + '</span> • ' +
+                '<span class="text-electric-blue">' + AIBunk.escapeHtml(l.adminEmail) + '</span> — ' +
+                AIBunk.escapeHtml(l.activity) + '</div>';
+            }).join('')
+          : '<p class="text-ink-muted">No admin activity logged yet.</p>';
+      }
+
+      function renderAll() {
+        renderOverview();
+        renderLocationsAndBunks();
+        renderQR();
+        renderOffersAndPlans();
+        renderCustomers();
+        renderTxAndLogs();
+      }
+    })();
+  </script>
+</body>
+</html>
