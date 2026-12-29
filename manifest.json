@@ -1,0 +1,18 @@
+{
+  "name": "AI BUNK — Smart Digital Fuel Management System",
+  "short_name": "AI BUNK",
+  "description": "Smart digital fuel management with fuel calculator, bunk discovery, verified FASTag & UPI payments, recharge plans, and digital bills.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1C0B14",
+  "theme_color": "#1C0B14",
+  "icons": [
+    {
+      "src": "assets/images/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
