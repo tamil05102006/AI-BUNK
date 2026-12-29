@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaction History — AI BUNK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased flex flex-col">
+  <header id="site-header"></header>
+
+  <main class="flex-1 max-w-[1400px] w-full mx-auto px-6 py-10 flex flex-col gap-6 animate-surface-enter">
+    <section class="glass-card rounded-2xl p-7 flex flex-wrap items-end justify-between gap-4 border-electric-blue/30">
+      <div>
+        <span class="font-label text-label-sm text-electric-blue uppercase tracking-wider">Verified Digital Ledger</span>
+        <h1 class="font-headline text-headline-lg text-ink-primary mt-1">Transaction History</h1>
+      </div>
+      <button id="btn-export" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>Export CSV
+      </button>
+    </section>
+
+    <section class="glass-card rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <input id="f-q" type="search" placeholder="Search ID, customer, bunk..." class="lg:col-span-2 rounded-lg border border-navy-border bg-navy-deep px-4 py-2 text-ink-primary">
+      <input id="f-date" type="date" aria-label="Filter by date" class="rounded-lg border border-navy-border bg-navy-deep px-3 py-2 text-ink-primary">
+      <select id="f-fuel" aria-label="Filter by fuel" class="rounded-lg border border-navy-border bg-navy-deep px-3 py-2 text-ink-primary">
+        <option value="">All Fuels</option><option value="Petrol">Petrol</option><option value="Diesel">Diesel</option>
+      </select>
+      <select id="f-pay" aria-label="Filter by payment" class="rounded-lg border border-navy-border bg-navy-deep px-3 py-2 text-ink-primary">
+        <option value="">All Payments</option><option value="UPI">UPI</option><option value="FASTag">FASTag</option>
+      </select>
+    </section>
+
+    <section class="glass-card rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-[13px]">
+          <thead class="bg-navy-deep border-b border-navy-border text-ink-muted uppercase font-label text-[11px]">
+            <tr>
+              <th class="px-3 py-3">Transaction ID</th>
+              <th class="px-3 py-3">Date / Time</th>
+              <th class="px-3 py-3">Customer</th>
+              <th class="px-3 py-3">Fuel</th>
+              <th class="px-3 py-3">Location / Bunk</th>
+              <th class="px-3 py-3">Liters</th>
+              <th class="px-3 py-3">Rate/L</th>
+              <th class="px-3 py-3">Discount</th>
+              <th class="px-3 py-3">Final Paid</th>
+              <th class="px-3 py-3">Method</th>
+              <th class="px-3 py-3">Status</th>
+              <th class="px-3 py-3">Receipt</th>
+            </tr>
+          </thead>
+          <tbody id="tx-body" class="divide-y divide-navy-border/60"></tbody>
+        </table>
+      </div>
+      <div id="tx-empty" class="hidden py-12 text-center text-ink-muted font-body text-body-md">No transactions yet.</div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.initHeader('transactions');
+      AIBunk.initFooter();
+      AIBunk.applySyncedLogos();
+
+      var state = AIBunk.loadState();
+      var user = AIBunk.getCurrentUser(state);
+      var q = document.getElementById('f-q');
+      var dt = document.getElementById('f-date');
+      var fl = document.getElementById('f-fuel');
+      var py = document.getElementById('f-pay');
+
+      function getRows() {
+        var base = user ? state.transactions.filter(function (t) { return t.userId === user.id; }) : state.transactions;
+        var sq = q.value.trim().toLowerCase();
+        return base.filter(function (t) {
+          var hay = (t.id + ' ' + t.customerName + ' ' + t.location + ' ' + t.bunkName).toLowerCase();
+          return (!sq || hay.indexOf(sq) !== -1) &&
+                 (!dt.value || t.dateISO === dt.value) &&
+                 (!fl.value || t.fuelType === fl.value) &&
+                 (!py.value || t.paymentMethod === py.value);
+        });
+      }
+
+      function render() {
+        var rows = getRows();
+        var body = document.getElementById('tx-body');
+        var empty = document.getElementById('tx-empty');
+        if (!rows.length) { body.innerHTML = ''; empty.classList.remove('hidden'); return; }
+        empty.classList.add('hidden');
+        body.innerHTML = rows.map(function (t) {
+          var ok = t.status === 'SUCCESS';
+          var badgeCls = ok ? 'bg-success-container text-neon-green' : (t.status === 'PENDING' ? 'bg-warning-container text-solar-yellow' : 'bg-error-container text-error');
+          var act = ok
+            ? '<div class="flex items-center gap-1.5">' +
+                '<a href="digital-bill.html?tx=' + encodeURIComponent(t.id) + '" class="px-2.5 py-1 rounded-full border border-electric-blue text-electric-blue hover:bg-info-container font-label text-[11px] whitespace-nowrap">View/Print</a>' +
+                '<button type="button" data-dl="' + AIBunk.escapeHtml(t.id) + '" class="dl-btn w-7 h-7 rounded-full border border-navy-border text-ink-primary hover:border-neon-green flex items-center justify-center" title="Download receipt"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span></button>' +
+              '</div>'
+            : '<span class="text-ink-muted text-[11px]">Unavailable</span>';
+          return '<tr class="hover:bg-navy-elevated/40">' +
+            '<td class="px-3 py-3 font-mono text-electric-blue whitespace-nowrap">' + AIBunk.escapeHtml(t.id) + '</td>' +
+            '<td class="px-3 py-3 font-mono text-ink-secondary whitespace-nowrap">' + AIBunk.escapeHtml(t.dateDisplay + ' ' + t.timeDisplay) + '</td>' +
+            '<td class="px-3 py-3 text-ink-primary">' + AIBunk.escapeHtml(t.customerName) + '</td>' +
+            '<td class="px-3 py-3 text-ink-primary">' + AIBunk.escapeHtml(t.fuelType) + '</td>' +
+            '<td class="px-3 py-3 text-ink-secondary">' + AIBunk.escapeHtml(t.bunkName + ', ' + t.location) + '</td>' +
+            '<td class="px-3 py-3 font-mono tabular-nums">' + Number(t.liters).toFixed(2) + ' L</td>' +
+            '<td class="px-3 py-3 font-mono tabular-nums">' + AIBunk.formatINR(t.pricePerLiter) + '</td>' +
+            '<td class="px-3 py-3 font-mono text-neon-green tabular-nums">' + AIBunk.formatINR(t.discountAmount) + '</td>' +
+            '<td class="px-3 py-3 font-mono text-solar-yellow font-semibold tabular-nums">' + AIBunk.formatINR(t.amountPaid) + '</td>' +
+            '<td class="px-3 py-3 text-ink-primary">' + AIBunk.escapeHtml(t.paymentMethod) + '</td>' +
+            '<td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full font-label text-[11px] ' + badgeCls + '">' + AIBunk.escapeHtml(t.status) + '</span></td>' +
+            '<td class="px-3 py-3">' + act + '</td>' +
+          '</tr>';
+        }).join('');
+
+        body.querySelectorAll('.dl-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = b.getAttribute('data-dl');
+            var match = state.transactions.find(function (x) { return x.id === id; });
+            if (match) AIBunk.downloadReceiptText(match);
+          });
+        });
+      }
+
+      [q, dt, fl, py].forEach(function (el) { el.addEventListener('input', render); el.addEventListener('change', render); });
+      document.getElementById('btn-export').addEventListener('click', function () {
+        var rows = getRows();
+        if (!rows.length) { AIBunk.showToast('No transactions to export.', 'error'); return; }
+        var csv = ['ID,Date,Time,Customer,Fuel,Location,Bunk,Liters,Rate,Discount,Final,Method,Status'].concat(rows.map(function (t) {
+          return [t.id, t.dateDisplay, t.timeDisplay, t.customerName, t.fuelType, t.location, t.bunkName, t.liters, t.pricePerLiter, t.discountAmount, t.amountPaid, t.paymentMethod, t.status]
+            .map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+        })).join('\n');
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'ai-bunk-transactions.csv';
+        a.click();
+        AIBunk.showToast('Exported ' + rows.length + ' records.');
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
