@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Login — AI BUNK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased flex flex-col">
+  <header id="site-header"></header>
+
+  <main class="flex-1 max-w-md w-full mx-auto px-6 py-12 flex flex-col justify-center gap-6 animate-surface-enter">
+    <section class="glass-card rounded-2xl p-8 flex flex-col gap-6 border-electric-blue/30 neon-glow-blue">
+      <div class="flex flex-col items-center text-center gap-2">
+        <span data-brand-logo="w-16 h-16"></span>
+        <h1 class="font-headline text-headline-lg text-ink-primary">Customer Login</h1>
+        <p class="font-body text-body-md text-ink-secondary">Sign in with your registered email to manage fuel orders, FASTag &amp; receipts.</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="flex flex-col gap-4">
+        <label class="font-label text-label-sm text-ink-secondary">Email Address
+          <input id="login-email" type="email" required placeholder="you@example.com" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 text-ink-primary focus:border-electric-blue focus:ring-2 focus:ring-electric-blue/40">
+        </label>
+        <label class="font-label text-label-sm text-ink-secondary">Password
+          <input id="login-password" type="password" required placeholder="Enter password" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 text-ink-primary focus:border-electric-blue focus:ring-2 focus:ring-electric-blue/40">
+        </label>
+        <div class="flex items-center justify-end">
+          <button type="button" id="btn-show-forgot" class="font-label text-label-sm text-electric-blue hover:underline">Forgot Password?</button>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-lg hover:opacity-95 transition-opacity">
+          Login
+        </button>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="forgot-form" class="hidden flex flex-col gap-4">
+        <p class="font-body text-body-md text-ink-secondary">Reset your password using your registered email (simulated OTP verification for prototype).</p>
+        <label class="font-label text-label-sm text-ink-secondary">Registered Email
+          <input id="forgot-email" type="email" required placeholder="you@example.com" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 text-ink-primary">
+        </label>
+        <label class="font-label text-label-sm text-ink-secondary">New Password (min 8 chars)
+          <input id="forgot-new-pw" type="password" minlength="8" required placeholder="New password" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 text-ink-primary">
+        </label>
+        <button type="submit" class="w-full py-3 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-lg">
+          Reset Password
+        </button>
+        <button type="button" id="btn-back-login" class="font-label text-label-sm text-ink-secondary hover:text-ink-primary">Back to Login</button>
+      </form>
+
+      <div class="border-t border-navy-border pt-4 text-center font-body text-body-md text-ink-secondary">
+        New to AI BUNK?
+        <a href="register.html" class="text-neon-green font-semibold hover:underline ml-1">Create New Account</a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.initHeader('');
+      AIBunk.initFooter();
+      AIBunk.applySyncedLogos();
+
+      var loginForm = document.getElementById('login-form');
+      var forgotForm = document.getElementById('forgot-form');
+
+      document.getElementById('btn-show-forgot').addEventListener('click', function () {
+        loginForm.classList.add('hidden');
+        forgotForm.classList.remove('hidden');
+      });
+      document.getElementById('btn-back-login').addEventListener('click', function () {
+        forgotForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+      });
+
+      loginForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var state = AIBunk.loadState();
+        var email = document.getElementById('login-email').value.trim().toLowerCase();
+        var pw = document.getElementById('login-password').value;
+        var hash = await AIBunk.hashPassword(pw);
+        var user = state.users.find(function (u) { return u.email === email && u.passwordHash === hash; });
+        if (!user) {
+          AIBunk.showToast('Invalid email or password.', 'error');
+          return;
+        }
+        state.currentUserId = user.id;
+        AIBunk.saveState(state);
+        AIBunk.showToast('Welcome back, ' + user.fullName + '!');
+        var next = new URLSearchParams(window.location.search).get('next') || 'home.html';
+        setTimeout(function () { window.location.href = next; }, 500);
+      });
+
+      forgotForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var state = AIBunk.loadState();
+        var email = document.getElementById('forgot-email').value.trim().toLowerCase();
+        var newPw = document.getElementById('forgot-new-pw').value;
+        var user = state.users.find(function (u) { return u.email === email; });
+        if (!user) {
+          AIBunk.showToast('No account found with that email.', 'error');
+          return;
+        }
+        user.passwordHash = await AIBunk.hashPassword(newPw);
+        AIBunk.saveState(state);
+        AIBunk.showToast('Password updated! Please sign in.');
+        forgotForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        document.getElementById('login-email').value = email;
+      });
+    })();
+  </script>
+</body>
+</html>
