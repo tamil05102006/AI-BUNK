@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fuel Dispensing Status — AI BUNK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased flex flex-col">
+  <header id="site-header"></header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-10 flex flex-col gap-7 animate-surface-enter">
+    <section class="glass-card rounded-2xl p-7 flex flex-wrap items-end justify-between gap-4 border-electric-blue/35">
+      <div>
+        <span id="d-meta" class="font-label text-label-sm text-electric-blue uppercase tracking-wider">Simulated Nozzle Telemetry</span>
+        <h1 class="font-headline text-headline-lg text-ink-primary mt-1">Fuel Dispensing Status</h1>
+        <p class="font-body text-body-md text-ink-secondary mt-1">Prototype simulation. Real dispensing requires authorized pump hardware integration and safety interlocks.</p>
+      </div>
+      <button id="btn-skip" type="button" class="hidden px-4 py-2 rounded-full border border-solar-yellow/50 text-solar-yellow hover:bg-warning-container font-label text-label-sm">Complete Instantly</button>
+    </section>
+
+    <div id="blocked-card" class="hidden glass-card rounded-2xl p-10 text-center border-error/50 flex flex-col items-center gap-4">
+      <span class="material-symbols-outlined text-[48px] text-error" aria-hidden="true">lock</span>
+      <h2 class="font-headline text-headline-md text-ink-primary">Dispensing Locked</h2>
+      <p class="font-body text-body-md text-ink-secondary max-w-md">Fuel dispensing can start <strong>only</strong> after a verified <span class="font-mono text-neon-green">SUCCESS</span> payment confirmation.</p>
+      <a href="payment-method.html" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-sm">Go to Payments</a>
+    </div>
+
+    <section id="dispense-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+      <div class="lg:col-span-5 glass-card rounded-2xl p-8 flex flex-col items-center text-center gap-5 border-neon-green/35">
+        <div class="w-40 h-40 rounded-full bg-navy-deep border-2 border-neon-green/60 neon-glow-green flex items-center justify-center animate-pump-glow">
+          <span class="material-symbols-outlined text-[72px] text-neon-green" aria-hidden="true">local_gas_station</span>
+        </div>
+        <p id="d-pct" class="font-mono text-[48px] font-bold text-neon-green tabular-nums">0%</p>
+        <div class="w-full h-3 rounded-full bg-navy-deep overflow-hidden border border-navy-border">
+          <div id="d-bar" class="h-full rounded-full bg-gradient-to-r from-electric-blue via-neon-green to-solar-yellow transition-all duration-100" style="width:0%"></div>
+        </div>
+        <dl class="w-full grid grid-cols-3 gap-2 border-t border-navy-border pt-4">
+          <div><dt class="text-[11px] text-ink-muted uppercase">Fuel</dt><dd id="d-fuel" class="font-title text-ink-primary">—</dd></div>
+          <div><dt class="text-[11px] text-ink-muted uppercase">Liters Filled</dt><dd id="d-liters" class="font-mono text-electric-blue tabular-nums">0.00 L</dd></div>
+          <div><dt class="text-[11px] text-ink-muted uppercase">Paid</dt><dd id="d-paid" class="font-mono text-neon-green tabular-nums">₹0.00</dd></div>
+        </dl>
+      </div>
+
+      <div class="lg:col-span-7 flex flex-col gap-5">
+        <ol class="glass-card rounded-2xl p-7 flex flex-col gap-3.5">
+          <li id="st-1" class="flex items-center justify-between p-4 rounded-xl bg-success-container border border-neon-green/50">
+            <span class="font-title text-ink-primary">1. Payment Successful (Verified)</span>
+            <span class="font-label text-label-sm text-neon-green">Verified</span>
+          </li>
+          <li id="st-2" class="flex items-center justify-between p-4 rounded-xl bg-navy-deep border border-navy-border">
+            <span class="font-title text-ink-primary">2. Fuel Filling Started</span>
+            <span class="st-badge font-label text-label-sm text-ink-muted">Waiting</span>
+          </li>
+          <li id="st-3" class="flex items-center justify-between p-4 rounded-xl bg-navy-deep border border-navy-border">
+            <span class="font-title text-ink-primary">3. Fuel Filling Progress</span>
+            <span id="st-3-badge" class="st-badge font-mono text-label-sm text-ink-muted">0.00 L</span>
+          </li>
+          <li id="st-4" class="flex items-center justify-between p-4 rounded-xl bg-navy-deep border border-navy-border">
+            <span class="font-title text-ink-primary">4. Fuel Filling Completed</span>
+            <span class="st-badge font-label text-label-sm text-ink-muted">Pending</span>
+          </li>
+        </ol>
+
+        <div id="done-banner" class="hidden glass-card rounded-2xl p-6 border-2 border-neon-green neon-glow-green flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[40px] text-neon-green" aria-hidden="true">verified</span>
+            <div>
+              <h2 class="font-headline text-headline-md text-neon-green">FUEL FILLED SUCCESSFULLY</h2>
+              <p id="done-tx" class="font-body text-body-md text-ink-secondary">Your digital receipt is ready.</p>
+            </div>
+          </div>
+          <a id="btn-bill" href="digital-bill.html" class="px-6 py-3 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-lg">
+            View Digital Bill
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.initHeader('payments');
+      AIBunk.initFooter();
+      AIBunk.applySyncedLogos();
+
+      var state = AIBunk.loadState();
+      var reqId = new URLSearchParams(window.location.search).get('tx');
+      var tx = reqId
+        ? state.transactions.find(function (t) { return t.id === reqId && t.status === 'SUCCESS'; })
+        : state.transactions.find(function (t) { return t.status === 'SUCCESS' && t.dispensingStatus === 'AUTHORIZED'; });
+
+      if (!tx) {
+        document.getElementById('blocked-card').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('dispense-panel').classList.remove('hidden');
+      document.getElementById('btn-skip').classList.remove('hidden');
+      document.getElementById('d-meta').textContent = tx.bunkName + ' (' + tx.location + ') • Ref ' + (tx.gatewayTransactionId || tx.id);
+      document.getElementById('d-fuel').textContent = tx.fuelType.toUpperCase();
+      document.getElementById('d-paid').textContent = AIBunk.formatINR(tx.amountPaid);
+      document.getElementById('btn-bill').href = 'digital-bill.html?tx=' + encodeURIComponent(tx.id);
+
+      function markStage(id, label) {
+        var el = document.getElementById(id);
+        el.className = 'flex items-center justify-between p-4 rounded-xl bg-success-container border border-neon-green/50';
+        var b = el.querySelector('.st-badge');
+        if (b) { b.textContent = label; b.className = 'st-badge font-label text-label-sm text-neon-green'; }
+      }
+
+      var targetL = Number(tx.liters);
+      var pct = 0, timer = null;
+
+      function apply(p) {
+        p = Math.min(100, Math.round(p));
+        var filled = (targetL * p) / 100;
+        document.getElementById('d-pct').textContent = p + '%';
+        document.getElementById('d-bar').style.width = p + '%';
+        document.getElementById('d-liters').textContent = filled.toFixed(2) + ' L';
+        document.getElementById('st-3-badge').textContent = filled.toFixed(2) + ' / ' + targetL.toFixed(2) + ' L';
+        if (p >= 10) markStage('st-2', 'Started');
+        if (p >= 100) {
+          clearInterval(timer);
+          markStage('st-3', targetL.toFixed(2) + ' L');
+          markStage('st-4', 'Completed');
+          document.getElementById('btn-skip').classList.add('hidden');
+          document.getElementById('done-banner').classList.remove('hidden');
+          document.getElementById('done-tx').textContent = 'Receipt ' + tx.id + ' generated.';
+          if (tx.dispensingStatus !== 'COMPLETED') {
+            tx.dispensingStatus = 'COMPLETED';
+            state.dispensingLogs.unshift({
+              txId: tx.id, bunkName: tx.bunkName, fuelType: tx.fuelType,
+              liters: targetL, status: 'COMPLETED', completedAt: AIBunk.formatDateTime(new Date())
+            });
+            AIBunk.saveState(state);
+          }
+        }
+      }
+
+      document.getElementById('btn-skip').addEventListener('click', function () { apply(100); });
+      if (tx.dispensingStatus === 'COMPLETED') {
+        apply(100);
+      } else {
+        timer = setInterval(function () { pct += 5; apply(pct); }, 130);
+      }
+    })();
+  </script>
+</body>
+</html>
