@@ -1,0 +1,20 @@
+# Environment & Secrets
+.env
+backend/.env
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Uploads
+backend/uploads/
+
+# Vercel & Editors
+.vercel/
+.DS_Store
+Thumbs.db
+*.log
