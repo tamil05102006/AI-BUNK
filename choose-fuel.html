@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose Fuel — AI BUNK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased flex flex-col">
+  <header id="site-header"></header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-10 flex flex-col gap-8 animate-surface-enter">
+    <section class="glass-card rounded-2xl p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-electric-blue/30">
+      <div>
+        <span class="font-label text-label-sm text-electric-blue uppercase tracking-wider">Step 1 • Fuel Calculator</span>
+        <h1 class="font-headline text-headline-lg text-ink-primary mt-1">Choose Fuel &amp; Calculate Price</h1>
+        <p class="font-body text-body-md text-ink-secondary mt-1">Select Petrol or Diesel radio button, then enter either Liters or Amount for instant conversion.</p>
+      </div>
+      <a href="fuel-bunks.html" class="self-start inline-flex items-center gap-2 px-4 py-2 rounded-full bg-navy-elevated border border-solar-yellow/40 text-solar-yellow font-label text-label-sm hover:border-solar-yellow">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">location_on</span>
+        <span id="calc-bunk-pill">Select Bunk</span>
+      </a>
+    </section>
+
+    <!-- Radio Button Fuel Selection -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5" role="radiogroup" aria-label="Fuel Type">
+      <label id="card-petrol" class="cursor-pointer glass-card rounded-2xl p-6 border-2 border-electric-blue flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <input type="radio" name="fuelType" value="petrol" checked class="w-5 h-5 text-electric-blue bg-navy-deep border-navy-border focus:ring-electric-blue">
+          <div class="w-12 h-12 rounded-xl bg-info-container text-electric-blue flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">local_gas_station</span>
+          </div>
+          <div>
+            <span class="font-headline text-headline-md text-ink-primary block">PETROL</span>
+            <span class="font-body text-body-md text-ink-secondary">Sample Configurable Rate</span>
+          </div>
+        </div>
+        <span id="rate-petrol" class="font-mono text-mono-lg text-electric-blue tabular-nums">—</span>
+      </label>
+
+      <label id="card-diesel" class="cursor-pointer glass-card rounded-2xl p-6 border border-navy-border flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <input type="radio" name="fuelType" value="diesel" class="w-5 h-5 text-energy-orange bg-navy-deep border-navy-border focus:ring-energy-orange">
+          <div class="w-12 h-12 rounded-xl bg-warning-container text-energy-orange flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">oil_barrel</span>
+          </div>
+          <div>
+            <span class="font-headline text-headline-md text-ink-primary block">DIESEL</span>
+            <span class="font-body text-body-md text-ink-secondary">Sample Configurable Rate</span>
+          </div>
+        </div>
+        <span id="rate-diesel" class="font-mono text-mono-lg text-energy-orange tabular-nums">—</span>
+      </label>
+    </section>
+
+    <!-- Calculator & Live Breakdown -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 glass-card rounded-2xl p-7 flex flex-col gap-5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-ink-primary">Automatic Fuel Calculator</h2>
+          <button id="btn-clear" type="button" class="px-3.5 py-1.5 rounded-full bg-navy-elevated border border-navy-border text-ink-secondary hover:text-ink-primary font-label text-label-sm">Clear</button>
+        </div>
+
+        <label class="font-label text-label-sm text-ink-secondary">Enter Liters
+          <input id="input-liters" type="number" step="0.1" min="0" value="0" placeholder="0.00" class="mt-1.5 w-full rounded-xl border border-navy-border bg-navy-deep px-4 py-3 font-mono text-mono-lg text-ink-primary tabular-nums focus:border-electric-blue focus:ring-2 focus:ring-electric-blue/40">
+        </label>
+
+        <label class="font-label text-label-sm text-ink-secondary">Enter Amount (₹)
+          <input id="input-amount" type="number" step="10" min="0" value="0" placeholder="0.00" class="mt-1.5 w-full rounded-xl border border-navy-border bg-navy-deep px-4 py-3 font-mono text-mono-lg text-ink-primary tabular-nums focus:border-neon-green focus:ring-2 focus:ring-neon-green/40">
+        </label>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-label text-label-sm text-ink-secondary mr-1">Quick Fill:</span>
+          <button type="button" data-preset="5" class="preset px-3.5 py-1.5 rounded-full bg-navy-elevated border border-navy-border font-mono text-mono-md text-ink-primary hover:border-electric-blue">5 L</button>
+          <button type="button" data-preset="10" class="preset px-3.5 py-1.5 rounded-full bg-navy-elevated border border-navy-border font-mono text-mono-md text-ink-primary hover:border-electric-blue">10 L</button>
+          <button type="button" data-preset="15" class="preset px-3.5 py-1.5 rounded-full bg-navy-elevated border border-navy-border font-mono text-mono-md text-ink-primary hover:border-electric-blue">15 L</button>
+          <button type="button" data-preset="20" class="preset px-3.5 py-1.5 rounded-full bg-navy-elevated border border-navy-border font-mono text-mono-md text-ink-primary hover:border-electric-blue">20 L</button>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-5 glass-card rounded-2xl p-7 border-neon-green/35 neon-glow-green flex flex-col gap-5">
+        <div class="flex items-center justify-between border-b border-navy-border pb-3">
+          <h2 class="font-headline text-headline-md text-ink-primary">Live Price Breakdown</h2>
+          <span id="sum-fuel-badge" class="px-3 py-1 rounded-full bg-info-container text-electric-blue font-label text-label-sm">PETROL</span>
+        </div>
+
+        <dl class="flex flex-col gap-3">
+          <div class="flex justify-between"><dt class="text-ink-secondary">Current Price / Liter</dt><dd id="sum-rate" class="font-mono text-ink-primary tabular-nums">—</dd></div>
+          <div class="flex justify-between"><dt class="text-ink-secondary">Total Amount</dt><dd id="sum-total" class="font-mono text-ink-primary tabular-nums">₹0.00</dd></div>
+          <div class="flex justify-between"><dt id="sum-disc-label" class="text-neon-green">Discount (UPI 10% preview)</dt><dd id="sum-disc" class="font-mono text-neon-green tabular-nums">- ₹0.00</dd></div>
+          <div class="border-t border-navy-border pt-3 flex justify-between items-baseline">
+            <dt class="font-title text-title-lg text-ink-primary">Final Payable Amount</dt>
+            <dd id="sum-final" class="font-mono text-mono-lg text-solar-yellow tabular-nums">₹0.00</dd>
+          </div>
+        </dl>
+
+        <p class="font-body text-body-md text-ink-muted">Discount is applied strictly by payment method at checkout (UPI 10% only for UPI; FASTag plans only for FASTag — never combined).</p>
+
+        <button id="btn-next" type="button" class="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-lg hover:opacity-95">
+          <span>Proceed to Payment</span>
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+        </button>
+      </aside>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.initHeader('choose-fuel');
+      AIBunk.initFooter();
+      AIBunk.applySyncedLogos();
+
+      var state = AIBunk.loadState();
+      var bunk = AIBunk.getBunkById(state, state.order.bunkId) || state.bunks[0] || null;
+      if (bunk) {
+        state.order.bunkId = bunk.id;
+        state.order.location = bunk.location;
+        AIBunk.saveState(state);
+        document.getElementById('calc-bunk-pill').textContent = bunk.name + ' • ' + bunk.location;
+        document.getElementById('rate-petrol').textContent = AIBunk.formatINR(bunk.petrolPrice);
+        document.getElementById('rate-diesel').textContent = AIBunk.formatINR(bunk.dieselPrice);
+      } else {
+        document.getElementById('calc-bunk-pill').textContent = 'No bunk available';
+      }
+
+      var litersEl = document.getElementById('input-liters');
+      var amountEl = document.getElementById('input-amount');
+      var activeFuel = state.order.fuelType === 'diesel' ? 'diesel' : 'petrol';
+      document.querySelector('input[name="fuelType"][value="' + activeFuel + '"]').checked = true;
+      litersEl.value = Number(state.order.liters) > 0 ? String(state.order.liters) : '0';
+
+      function getPrice() {
+        if (!bunk) return 0;
+        return activeFuel === 'diesel' ? Number(bunk.dieselPrice) : Number(bunk.petrolPrice);
+      }
+
+      function paintRadio() {
+        var cp = document.getElementById('card-petrol');
+        var cd = document.getElementById('card-diesel');
+        cp.className = activeFuel === 'petrol'
+          ? 'cursor-pointer glass-card rounded-2xl p-6 border-2 border-electric-blue flex items-center justify-between gap-4'
+          : 'cursor-pointer glass-card rounded-2xl p-6 border border-navy-border flex items-center justify-between gap-4';
+        cd.className = activeFuel === 'diesel'
+          ? 'cursor-pointer glass-card rounded-2xl p-6 border-2 border-energy-orange flex items-center justify-between gap-4'
+          : 'cursor-pointer glass-card rounded-2xl p-6 border border-navy-border flex items-center justify-between gap-4';
+        var badge = document.getElementById('sum-fuel-badge');
+        badge.textContent = activeFuel.toUpperCase();
+        badge.className = activeFuel === 'diesel'
+          ? 'px-3 py-1 rounded-full bg-warning-container text-energy-orange font-label text-label-sm'
+          : 'px-3 py-1 rounded-full bg-info-container text-electric-blue font-label text-label-sm';
+      }
+
+      function renderSummary(liters, total) {
+        var pct = AIBunk.getUpiDiscountPercent(state);
+        var disc = Math.round(total * (pct / 100) * 100) / 100;
+        var fin = Math.max(0, total - disc);
+        document.getElementById('sum-rate').textContent = bunk ? AIBunk.formatINR(getPrice()) + '/L' : '—';
+        document.getElementById('sum-total').textContent = AIBunk.formatINR(total);
+        document.getElementById('sum-disc-label').textContent = 'Discount (UPI ' + pct + '% preview)';
+        document.getElementById('sum-disc').textContent = '- ' + AIBunk.formatINR(disc);
+        document.getElementById('sum-final').textContent = AIBunk.formatINR(fin);
+        state.order.fuelType = activeFuel;
+        state.order.liters = Math.max(0, Number(liters) || 0);
+        AIBunk.saveState(state);
+      }
+
+      function fromLiters() {
+        var l = Math.max(0, parseFloat(litersEl.value) || 0);
+        var total = Math.round(l * getPrice() * 100) / 100;
+        amountEl.value = total.toFixed(2);
+        renderSummary(l, total);
+      }
+
+      function fromAmount() {
+        var amt = Math.max(0, parseFloat(amountEl.value) || 0);
+        var p = getPrice();
+        var l = p > 0 ? amt / p : 0;
+        litersEl.value = l.toFixed(2);
+        renderSummary(l, amt);
+      }
+
+      document.querySelectorAll('input[name="fuelType"]').forEach(function (r) {
+        r.addEventListener('change', function () {
+          activeFuel = r.value;
+          paintRadio();
+          fromLiters();
+        });
+      });
+
+      litersEl.addEventListener('input', fromLiters);
+      amountEl.addEventListener('input', fromAmount);
+      document.getElementById('btn-clear').addEventListener('click', function () {
+        litersEl.value = '0';
+        fromLiters();
+      });
+      document.querySelectorAll('.preset').forEach(function (b) {
+        b.addEventListener('click', function () {
+          litersEl.value = b.getAttribute('data-preset');
+          fromLiters();
+        });
+      });
+      document.getElementById('btn-next').addEventListener('click', function () {
+        if (!bunk) { AIBunk.showToast('No fuel bunk available. Add one in Admin Portal.', 'error'); return; }
+        if ((parseFloat(litersEl.value) || 0) <= 0) { AIBunk.showToast('Enter liters or amount greater than 0.', 'error'); return; }
+        window.location.href = 'payment-method.html';
+      });
+
+      paintRadio();
+      fromLiters();
+    })();
+  </script>
+</body>
+</html>
