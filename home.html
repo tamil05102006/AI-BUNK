@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI BUNK — Main Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased flex flex-col">
+  <header id="site-header"></header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-10 flex flex-col gap-10 animate-surface-enter">
+    <!-- Centered Futuristic AI BUNK Hero -->
+    <section class="glass-card rounded-2xl p-8 lg:p-10 border-electric-blue/35 relative overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 flex flex-col items-start gap-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-info-container border border-electric-blue/40 text-electric-blue font-label text-label-sm uppercase">
+            <span class="w-2 h-2 rounded-full bg-neon-green" aria-hidden="true"></span>
+            <span id="hero-auth-badge">Welcome to Fuel Future</span>
+          </div>
+
+          <h1 class="font-headline text-[44px] sm:text-[56px] leading-[1.05] font-bold brand-gradient-text">
+            AI BUNK
+          </h1>
+          <p class="font-headline text-headline-md text-ink-primary">
+            Smart Digital Fuel Management System
+          </p>
+          <p class="font-body text-body-lg text-ink-secondary max-w-xl">
+            Calculate fuel prices instantly, discover bunks across Anthiyur, Bhavani &amp; Erode, pay via verified FASTag or UPI QR, and download instant PDF receipts.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="choose-fuel.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-lg neon-glow-blue hover:opacity-95 transition-opacity">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_gas_station</span>
+              <span>Choose Fuel</span>
+            </a>
+            <a href="fuel-bunks.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-navy-elevated border border-navy-border text-ink-primary hover:border-solar-yellow font-label text-label-lg transition-colors">
+              <span class="material-symbols-outlined text-title-lg text-solar-yellow" aria-hidden="true">location_on</span>
+              <span>Find Fuel Bunks</span>
+            </a>
+            <a id="hero-login-cta" href="login.html" class="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-energy-orange/60 text-energy-orange hover:bg-energy-orange/15 font-label text-label-lg transition-colors">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+              <span>Customer Login</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="relative rounded-xl overflow-hidden border border-electric-blue/35 shadow-2xl">
+            <img src="assets/images/hero_fuel_station.jpg" alt="Futuristic AI BUNK Station" class="w-full h-64 lg:h-72 object-cover">
+            <div class="velvet-dark absolute bottom-3 left-3 right-3 bg-velvet-wine/88 backdrop-blur-md border border-rose-gold/35 rounded-xl px-4 py-3 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-label text-[11px] text-rose-gold uppercase block">Selected Bunk</span>
+                <span id="hero-bunk-name" class="font-title text-title-md text-warm-cream">—</span>
+              </div>
+              <div class="text-right">
+                <span class="font-label text-[11px] text-blush-pearl/80 block">Petrol (Sample)</span>
+                <span id="hero-bunk-rate" class="font-mono text-mono-md text-rose-gold tabular-nums">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Stats Row -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      <article class="glass-card rounded-xl p-5 flex items-center justify-between border-electric-blue/30">
+        <div>
+          <span class="font-label text-label-sm text-ink-secondary uppercase">FASTag Balance</span>
+          <p id="stat-ft-bal" class="font-mono text-mono-lg text-neon-green tabular-nums mt-1">₹0.00</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-info-container text-electric-blue flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">contactless</span>
+        </div>
+      </article>
+      <article class="glass-card rounded-xl p-5 flex items-center justify-between border-energy-orange/30">
+        <div>
+          <span class="font-label text-label-sm text-ink-secondary uppercase">UPI Offer</span>
+          <p id="stat-upi-offer" class="font-mono text-mono-lg text-energy-orange tabular-nums mt-1">10% OFF</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-warning-container text-solar-yellow flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">qr_code_scanner</span>
+        </div>
+      </article>
+      <article class="glass-card rounded-xl p-5 flex items-center justify-between border-neon-green/30">
+        <div>
+          <span class="font-label text-label-sm text-ink-secondary uppercase">Active Plan</span>
+          <p id="stat-active-plan" class="font-title text-title-md text-ink-primary mt-1">None</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-success-container text-neon-green flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">workspace_premium</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- 8 Colorful Dashboard Navigation Cards -->
+    <section class="flex flex-col gap-5">
+      <div class="flex flex-wrap items-end justify-between gap-2 glass-card rounded-xl px-5 py-3.5">
+        <h2 class="font-headline text-headline-lg text-ink-primary">Explore AI BUNK Services</h2>
+        <span class="font-body text-body-md text-ink-secondary">Configurable demo prices • Simulated payment verification</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <a href="fastag-recharge.html" class="glass-card glass-card-lift rounded-xl p-6 flex flex-col gap-4 border-energy-orange/30">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-gold to-blush-pearl text-velvet-wine border border-rose-gold/50 flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bolt</span>
+          </div>
+          <div>
+            <h3 class="font-title text-title-lg text-ink-primary">FASTag Recharge</h3>
+            <p class="font-body text-body-md text-ink-secondary mt-1">Monthly plans (₹2/L, ₹4/L) &amp; Yearly Unlimited Subscription.</p>
+          </div>
+        </a>
+
+        <a href="offers-rewards.html" class="glass-card glass-card-lift rounded-xl p-6 flex flex-col gap-4 border-solar-yellow/30">
+          <div class="w-12 h-12 rounded-xl bg-warning-container text-solar-yellow border border-solar-yellow/40 flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">loyalty</span>
+          </div>
+          <div>
+            <h3 class="font-title text-title-lg text-ink-primary">Offers &amp; Plans</h3>
+            <p class="font-body text-body-md text-ink-secondary mt-1">10% UPI discount and exclusive FASTag plan benefits.</p>
+          </div>
+        </a>
+
+        <a href="transaction-history.html" class="glass-card glass-card-lift rounded-xl p-6 flex flex-col gap-4 border-electric-blue/30">
+          <div class="w-12 h-12 rounded-xl bg-info-container text-electric-blue border border-electric-blue/40 flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span>
+          </div>
+          <div>
+            <h3 class="font-title text-title-lg text-ink-primary">Transaction History</h3>
+            <p class="font-body text-body-md text-ink-secondary mt-1">Search, filter, view details &amp; download PDF receipts.</p>
+          </div>
+        </a>
+
+        <a href="customer-profile.html" class="glass-card glass-card-lift rounded-xl p-6 flex flex-col gap-4 border-neon-green/30">
+          <div class="w-12 h-12 rounded-xl bg-success-container text-neon-green border border-neon-green/40 flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">account_circle</span>
+          </div>
+          <div>
+            <h3 class="font-title text-title-lg text-ink-primary">My Profile</h3>
+            <p class="font-body text-body-md text-ink-secondary mt-1">Manage vehicle, email, FASTag balance &amp; active plan.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.initHeader('home');
+      AIBunk.initFooter();
+      AIBunk.applySyncedLogos();
+
+      var state = AIBunk.loadState();
+      var user = AIBunk.getCurrentUser(state);
+      var totals = AIBunk.computeOrderTotals(state);
+
+      if (user) {
+        document.getElementById('hero-auth-badge').textContent = 'Signed in as ' + user.fullName;
+        document.getElementById('stat-ft-bal').textContent = AIBunk.formatINR(user.fastagBalance);
+        var cta = document.getElementById('hero-login-cta');
+        cta.href = 'customer-profile.html';
+        cta.innerHTML = '<span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_circle</span><span>My Profile</span>';
+        var sub = AIBunk.getActiveSubscription(state, user.id);
+        document.getElementById('stat-active-plan').textContent = sub ? sub.planTitle : 'None';
+      }
+
+      document.getElementById('stat-upi-offer').textContent = AIBunk.getUpiDiscountPercent(state) + '% OFF';
+      if (totals.bunk) {
+        document.getElementById('hero-bunk-name').textContent = totals.bunk.name + ' (' + totals.bunk.location + ')';
+        document.getElementById('hero-bunk-rate').textContent = AIBunk.formatINR(totals.bunk.petrolPrice) + '/L';
+      }
+    })();
+  </script>
+</body>
+</html>
