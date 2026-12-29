@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — AI BUNK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased flex flex-col">
+  <header id="site-header"></header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-6 py-10 flex flex-col gap-7 animate-surface-enter">
+    <div id="guest-card" class="hidden glass-card rounded-2xl p-10 text-center flex flex-col items-center gap-4 border-energy-orange/40">
+      <span class="material-symbols-outlined text-[48px] text-energy-orange" aria-hidden="true">person</span>
+      <h1 class="font-headline text-headline-md text-ink-primary">Sign In to View Your Profile</h1>
+      <p class="font-body text-body-md text-ink-secondary">Your vehicle, FASTag balance, active plans, and receipts are securely tied to your email account.</p>
+      <div class="flex gap-3">
+        <a href="login.html?next=customer-profile.html" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-sm">Login</a>
+        <a href="register.html" class="px-6 py-2.5 rounded-full border border-neon-green text-neon-green font-label text-label-sm">Register</a>
+      </div>
+    </div>
+
+    <div id="profile-wrap" class="hidden flex flex-col gap-7">
+      <section class="glass-card rounded-2xl p-8 flex flex-wrap items-center justify-between gap-6 border-neon-green/35">
+        <div class="flex items-center gap-5">
+          <img src="assets/images/customer_avatar.jpg" alt="Profile avatar" class="w-20 h-20 rounded-full object-cover border-2 border-neon-green">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-success-container text-neon-green font-label text-[11px] uppercase">Email Verified</span>
+            <h1 id="p-name" class="font-headline text-headline-lg text-ink-primary mt-1">—</h1>
+            <p id="p-veh-top" class="font-mono text-mono-md text-electric-blue">—</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="fastag-recharge.html" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-sm">Recharge FASTag</a>
+          <button id="btn-logout" type="button" class="px-5 py-2.5 rounded-full border border-error text-error hover:bg-error-container font-label text-label-sm">Logout</button>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form id="pf-form" class="glass-card rounded-2xl p-7 flex flex-col gap-4">
+          <h2 class="font-headline text-headline-md text-ink-primary border-b border-navy-border pb-3">Update Profile</h2>
+          <label class="font-label text-label-sm text-ink-secondary">Full Name
+            <input id="e-name" type="text" required class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3.5 py-2 text-ink-primary">
+          </label>
+          <label class="font-label text-label-sm text-ink-secondary">Email Address
+            <input id="e-email" type="email" disabled class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep/50 px-3.5 py-2 text-ink-muted cursor-not-allowed">
+          </label>
+          <label class="font-label text-label-sm text-ink-secondary">Mobile Number
+            <input id="e-mobile" type="tel" required class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3.5 py-2 font-mono text-ink-primary">
+          </label>
+          <label class="font-label text-label-sm text-ink-secondary">Vehicle Number
+            <input id="e-veh" type="text" required class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3.5 py-2 font-mono uppercase text-ink-primary">
+          </label>
+          <button type="submit" class="py-2.5 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-lg">Save Changes</button>
+        </form>
+
+        <article class="glass-card rounded-2xl p-7 flex flex-col justify-between gap-5">
+          <div class="flex flex-col gap-4">
+            <h2 class="font-headline text-headline-md text-ink-primary border-b border-navy-border pb-3">FASTag &amp; Plan Status</h2>
+            <dl class="flex flex-col gap-3">
+              <div><dt class="text-[11px] text-ink-muted uppercase">FASTag Number</dt><dd id="p-ft" class="font-mono text-electric-blue">—</dd></div>
+              <div><dt class="text-[11px] text-ink-muted uppercase">FASTag Balance</dt><dd id="p-bal" class="font-mono text-mono-lg text-neon-green tabular-nums">₹0.00</dd></div>
+              <div><dt class="text-[11px] text-ink-muted uppercase">Active Recharge Plan</dt><dd id="p-plan" class="font-title text-solar-yellow">No active plan</dd></div>
+              <div><dt class="text-[11px] text-ink-muted uppercase">Your Transactions</dt><dd id="p-tx-count" class="font-mono text-ink-primary">0</dd></div>
+            </dl>
+          </div>
+          <a href="transaction-history.html" class="w-full text-center py-2.5 rounded-full border border-electric-blue text-electric-blue hover:bg-info-container font-label text-label-sm">View Transaction History</a>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.initHeader('profile');
+      AIBunk.initFooter();
+      AIBunk.applySyncedLogos();
+
+      var state = AIBunk.loadState();
+      var user = AIBunk.getCurrentUser(state);
+      if (!user) {
+        document.getElementById('guest-card').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('profile-wrap').classList.remove('hidden');
+      function render() {
+        var sub = AIBunk.getActiveSubscription(state, user.id);
+        var myTx = state.transactions.filter(function (t) { return t.userId === user.id; });
+        document.getElementById('p-name').textContent = user.fullName;
+        document.getElementById('p-veh-top').textContent = user.vehicleNumber;
+        document.getElementById('e-name').value = user.fullName;
+        document.getElementById('e-email').value = user.email;
+        document.getElementById('e-mobile').value = user.mobile;
+        document.getElementById('e-veh').value = user.vehicleNumber;
+        document.getElementById('p-ft').textContent = user.fastagNumber;
+        document.getElementById('p-bal').textContent = AIBunk.formatINR(user.fastagBalance);
+        document.getElementById('p-plan').textContent = sub ? (sub.planTitle + ' (Valid until ' + sub.expiryDate + ')') : 'No active plan';
+        document.getElementById('p-tx-count').textContent = myTx.length;
+      }
+
+      document.getElementById('pf-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        user.fullName = document.getElementById('e-name').value.trim();
+        user.mobile = document.getElementById('e-mobile').value.trim();
+        user.vehicleNumber = document.getElementById('e-veh').value.trim().toUpperCase();
+        AIBunk.saveState(state);
+        render();
+        AIBunk.showToast('Profile updated.');
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', function () {
+        state.currentUserId = null;
+        AIBunk.saveState(state);
+        window.location.href = 'login.html';
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
