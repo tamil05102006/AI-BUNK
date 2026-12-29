@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Summary &amp; Verification — AI BUNK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased flex flex-col">
+  <header id="site-header"></header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-6 py-10 flex flex-col gap-7 animate-surface-enter">
+    <section class="glass-card rounded-2xl p-7 border-electric-blue/35">
+      <span class="font-label text-label-sm text-electric-blue uppercase tracking-wider">Step 3 • Payment Summary &amp; Verification</span>
+      <h1 class="font-headline text-headline-lg text-ink-primary mt-1">Verify &amp; Authorize Payment</h1>
+      <p class="font-body text-body-md text-ink-secondary mt-1">Review all details below. Fuel dispensing unlocks <strong>only</strong> after verified payment confirmation (<span class="font-mono text-neon-green">SUCCESS</span>).</p>
+    </section>
+
+    <section class="glass-card rounded-2xl p-8 flex flex-col gap-6">
+      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b border-navy-border pb-5">
+        <div><dt class="text-label-sm text-ink-muted uppercase">Customer Name</dt><dd id="s-name" class="font-title text-title-lg text-ink-primary">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted uppercase">Transaction ID</dt><dd id="s-txid" class="font-mono text-mono-md text-electric-blue">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted uppercase">Selected Fuel</dt><dd id="s-fuel" class="font-title text-title-lg text-ink-primary">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted uppercase">Selected Location</dt><dd id="s-loc" class="font-title text-title-lg text-ink-primary">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted uppercase">Petrol Bunk Name</dt><dd id="s-bunk" class="font-title text-title-lg text-ink-primary">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted uppercase">Payment Method</dt><dd id="s-method" class="font-title text-title-lg text-solar-yellow">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted uppercase">Price Per Liter</dt><dd id="s-rate" class="font-mono text-mono-md text-ink-primary tabular-nums">—</dd></div>
+        <div><dt class="text-label-sm text-ink-muted uppercase">Total Liters</dt><dd id="s-liters" class="font-mono text-mono-md text-ink-primary tabular-nums">—</dd></div>
+      </dl>
+
+      <dl class="flex flex-col gap-2.5">
+        <div class="flex justify-between"><dt class="text-ink-secondary">Original Amount</dt><dd id="s-orig" class="font-mono text-ink-primary tabular-nums">₹0.00</dd></div>
+        <div class="flex justify-between"><dt id="s-disc-label" class="text-neon-green">Discount</dt><dd id="s-disc" class="font-mono text-neon-green tabular-nums">- ₹0.00</dd></div>
+      </dl>
+
+      <div class="rounded-xl bg-navy-deep border border-electric-blue/40 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="font-label text-label-sm text-electric-blue uppercase block">Final Payable Amount</span>
+          <span id="s-status-pill" class="inline-flex items-center gap-1.5 mt-1 px-3 py-0.5 rounded-full bg-warning-container text-solar-yellow font-mono text-[12px]">STATUS: PENDING</span>
+        </div>
+        <p id="s-final" class="font-mono text-[34px] font-bold text-solar-yellow tabular-nums">₹0.00</p>
+      </div>
+
+      <!-- Status Banner -->
+      <div id="verify-message" class="hidden rounded-xl border p-4 font-body text-body-md"></div>
+
+      <!-- Clearly Labelled Simulated Verification Controls -->
+      <div id="verify-controls" class="rounded-xl bg-navy-deep border border-dashed border-solar-yellow/50 p-5 flex flex-col gap-3">
+        <div class="flex items-center gap-2 text-solar-yellow font-label text-label-sm uppercase">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">science</span>
+          <span>Simulated Payment Gateway / Provider Verification (Prototype Only)</span>
+        </div>
+        <p class="font-body text-body-md text-ink-secondary">
+          Real production deployments must receive signed webhook confirmation from an authorized UPI gateway or NETC FASTag provider. Use the test actions below to simulate each verification state:
+        </p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <button id="btn-sim-success" type="button" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-neon-green to-electric-blue text-on-neon-green font-label text-label-sm hover:opacity-95">
+            Verify Payment (Simulate SUCCESS)
+          </button>
+          <button id="btn-sim-pending" type="button" class="px-4 py-2.5 rounded-full border border-solar-yellow text-solar-yellow font-label text-label-sm hover:bg-warning-container">
+            Simulate PENDING
+          </button>
+          <button id="btn-sim-failed" type="button" class="px-4 py-2.5 rounded-full border border-error text-error font-label text-label-sm hover:bg-error-container">
+            Simulate FAILED
+          </button>
+          <button id="btn-sim-cancel" type="button" class="px-4 py-2.5 rounded-full border border-navy-border text-ink-secondary font-label text-label-sm hover:text-ink-primary">
+            Cancel Payment
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 pt-1">
+        <a href="payment-method.html" class="px-6 py-2.5 rounded-full border border-navy-border text-ink-secondary hover:text-ink-primary font-label text-label-sm">Back to Payment Methods</a>
+        <a id="btn-start-dispense" href="#" class="hidden px-7 py-3 rounded-full bg-gradient-to-r from-neon-green to-electric-blue text-on-neon-green font-label text-label-lg neon-glow-green">
+          Proceed to Fuel Dispensing →
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.initHeader('payments');
+      AIBunk.initFooter();
+      AIBunk.applySyncedLogos();
+
+      var state = AIBunk.loadState();
+      var user = AIBunk.getCurrentUser(state);
+      var totals = AIBunk.computeOrderTotals(state);
+
+      if (!user || !totals.bunk || totals.liters <= 0) {
+        AIBunk.showToast('Incomplete order or login required.', 'error');
+        document.getElementById('verify-controls').classList.add('hidden');
+        return;
+      }
+
+      // Create one idempotent PENDING transaction record
+      var txId = state.activePaymentTxId;
+      var tx = txId ? state.transactions.find(function (t) { return t.id === txId && t.userId === user.id; }) : null;
+      if (!tx || tx.status === 'SUCCESS') {
+        txId = AIBunk.generateTxId(state.transactions);
+        var now = new Date();
+        tx = {
+          id: txId,
+          userId: user.id,
+          customerName: user.fullName,
+          dateISO: AIBunk.formatDateISO(now),
+          dateDisplay: AIBunk.formatDateDisplay(now),
+          timeDisplay: AIBunk.formatTimeDisplay(now),
+          location: totals.bunk.location,
+          bunkId: totals.bunk.id,
+          bunkName: totals.bunk.name,
+          fuelType: totals.fuelType === 'diesel' ? 'Diesel' : 'Petrol',
+          pricePerLiter: totals.pricePerLiter,
+          liters: totals.liters,
+          originalAmount: totals.originalAmount,
+          discountLabel: totals.discountLabel,
+          discountAmount: totals.discountAmount,
+          amountPaid: totals.finalAmount,
+          paymentMethod: totals.method,
+          paymentDetail: totals.method === 'FASTag'
+            ? 'FASTag (' + user.fastagNumber + ')'
+            : (state.order.upiApp || 'UPI') + ' (' + totals.bunk.upiId + ')',
+          gatewayTransactionId: null,
+          status: 'PENDING',
+          dispensingStatus: 'LOCKED'
+        };
+        state.transactions.unshift(tx);
+        state.activePaymentTxId = txId;
+        AIBunk.saveState(state);
+      }
+
+      document.getElementById('s-name').textContent = tx.customerName;
+      document.getElementById('s-txid').textContent = tx.id;
+      document.getElementById('s-fuel').textContent = tx.fuelType.toUpperCase();
+      document.getElementById('s-loc').textContent = tx.location;
+      document.getElementById('s-bunk').textContent = tx.bunkName;
+      document.getElementById('s-method').textContent = tx.paymentDetail;
+      document.getElementById('s-rate').textContent = AIBunk.formatINR(tx.pricePerLiter);
+      document.getElementById('s-liters').textContent = Number(tx.liters).toFixed(2) + ' L';
+      document.getElementById('s-orig').textContent = AIBunk.formatINR(tx.originalAmount);
+      document.getElementById('s-disc-label').textContent = tx.discountLabel;
+      document.getElementById('s-disc').textContent = '- ' + AIBunk.formatINR(tx.discountAmount);
+      document.getElementById('s-final').textContent = AIBunk.formatINR(tx.amountPaid);
+
+      var pill = document.getElementById('s-status-pill');
+      var msg = document.getElementById('verify-message');
+      var nextBtn = document.getElementById('btn-start-dispense');
+
+      function updateUI(status, text, cls) {
+        pill.textContent = 'STATUS: ' + status;
+        msg.textContent = text;
+        msg.className = 'rounded-xl border p-4 font-label text-label-lg ' + cls;
+        msg.classList.remove('hidden');
+        if (status === 'SUCCESS') {
+          pill.className = 'inline-flex items-center gap-1.5 mt-1 px-3 py-0.5 rounded-full bg-success-container text-neon-green font-mono text-[12px]';
+          document.getElementById('verify-controls').classList.add('hidden');
+          nextBtn.href = 'fuel-filling-status.html?tx=' + encodeURIComponent(tx.id);
+          nextBtn.classList.remove('hidden');
+        } else if (status === 'FAILED' || status === 'CANCELLED' || status === 'EXPIRED') {
+          pill.className = 'inline-flex items-center gap-1.5 mt-1 px-3 py-0.5 rounded-full bg-error-container text-error font-mono text-[12px]';
+          nextBtn.classList.add('hidden');
+        } else {
+          pill.className = 'inline-flex items-center gap-1.5 mt-1 px-3 py-0.5 rounded-full bg-warning-container text-solar-yellow font-mono text-[12px]';
+          nextBtn.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('btn-sim-success').addEventListener('click', function () {
+        if (tx.status === 'SUCCESS') return; // Prevent duplicate processing
+        if (tx.paymentMethod === 'FASTag') {
+          var liveUser = AIBunk.getCurrentUser(state);
+          var sub = AIBunk.getActiveSubscription(state, liveUser.id);
+          var isUnlimited = sub && sub.unlimited;
+          if (!isUnlimited && liveUser.fastagBalance < tx.amountPaid) {
+            tx.status = 'FAILED';
+            AIBunk.saveState(state);
+            updateUI('FAILED', 'AMOUNT NOT AVAILABLE IN YOUR FASTAG', 'bg-error-container border-error text-error');
+            AIBunk.showToast('AMOUNT NOT AVAILABLE IN YOUR FASTAG', 'error');
+            return;
+          }
+          if (!isUnlimited) {
+            liveUser.fastagBalance = Math.max(0, Math.round((liveUser.fastagBalance - tx.amountPaid) * 100) / 100);
+          }
+        }
+        tx.status = 'SUCCESS';
+        tx.gatewayTransactionId = 'SIM-GW-' + Date.now();
+        tx.verifiedAt = AIBunk.formatDateTime(new Date());
+        tx.dispensingStatus = 'AUTHORIZED';
+        state.activePaymentTxId = null;
+        AIBunk.saveState(state);
+        updateUI('SUCCESS', 'PAYMENT SUCCESSFUL — Verified Ref: ' + tx.gatewayTransactionId + '. Authorized for simulated fuel dispensing.', 'bg-success-container border-neon-green text-neon-green');
+        AIBunk.showToast('PAYMENT SUCCESSFUL');
+      });
+
+      document.getElementById('btn-sim-pending').addEventListener('click', function () {
+        tx.status = 'PENDING';
+        AIBunk.saveState(state);
+        updateUI('PENDING', 'PAYMENT PENDING — Awaiting verified confirmation from payment gateway. Dispensing remains locked.', 'bg-warning-container border-solar-yellow text-solar-yellow');
+      });
+
+      document.getElementById('btn-sim-failed').addEventListener('click', function () {
+        tx.status = 'FAILED';
+        state.activePaymentTxId = null;
+        AIBunk.saveState(state);
+        updateUI('FAILED', 'PAYMENT FAILED — Verification rejected. No fuel will be dispensed.', 'bg-error-container border-error text-error');
+      });
+
+      document.getElementById('btn-sim-cancel').addEventListener('click', function () {
+        tx.status = 'CANCELLED';
+        state.activePaymentTxId = null;
+        AIBunk.saveState(state);
+        updateUI('CANCELLED', 'PAYMENT CANCELLED by customer.', 'bg-navy-deep border-navy-border text-ink-secondary');
+      });
+    })();
+  </script>
+</body>
+</html>
