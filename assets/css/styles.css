@@ -1,0 +1,297 @@
+/* AI BUNK — Deep Velvet Wine, Soft Blush Pearl, Warm Cream & Rose Gold Theme */
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #FDFBF7;
+  background-image:
+    radial-gradient(ellipse 90% 45% at 15% 0%, rgba(224, 169, 143, 0.24), transparent 55%),
+    radial-gradient(ellipse 70% 40% at 88% 8%, rgba(200, 125, 85, 0.20), transparent 50%),
+    linear-gradient(
+      180deg,
+      #1C0B14 0%,
+      #2A111E 180px,
+      #5B2E3C 340px,
+      #D9B4A4 480px,
+      #F5EBE6 620px,
+      #FDFBF7 100%
+    );
+  background-attachment: scroll;
+  color: #1C0B14;
+}
+
+body.splash-dark {
+  background-color: #1C0B14;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 20% 10%, rgba(224, 169, 143, 0.22), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 85% 90%, rgba(200, 125, 85, 0.24), transparent 60%),
+    linear-gradient(180deg, #1C0B14 0%, #2C1420 55%, #5A2E38 82%, #F5EBE6 100%);
+  color: #FDFBF7;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+input, select, textarea {
+  color-scheme: light;
+}
+
+/* Warm Cream & Rose Gold Glass Card */
+.glass-card {
+  background: rgba(253, 251, 247, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(200, 125, 85, 0.30);
+  box-shadow: 0 14px 34px -14px rgba(28, 11, 20, 0.16);
+  color: #1C0B14;
+  transition: transform 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+.glass-card-lift:hover {
+  transform: translateY(-3px);
+  border-color: rgba(200, 125, 85, 0.70);
+  box-shadow: 0 20px 42px -14px rgba(28, 11, 20, 0.24);
+}
+
+.neon-glow-blue {
+  box-shadow: 0 14px 34px -10px rgba(200, 125, 85, 0.35);
+}
+
+.neon-glow-green {
+  box-shadow: 0 14px 34px -10px rgba(224, 169, 143, 0.42);
+}
+
+.neon-glow-orange {
+  box-shadow: 0 14px 34px -10px rgba(200, 125, 85, 0.38);
+}
+
+.brand-gradient-text {
+  background: linear-gradient(90deg, #1C0B14 0%, #8C4E32 52%, #C87D55 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-gradient-text-light {
+  background: linear-gradient(90deg, #FDFBF7 0%, #E0A98F 55%, #C87D55 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Override solar-yellow text when used on light cards so contrast stays strong */
+.text-solar-yellow {
+  color: #8C4E32 !important;
+}
+
+/* Keep crisp Rose Gold on dark Velvet Wine header/footer/aside/overlays */
+header .text-solar-yellow,
+footer.site-footer .text-solar-yellow,
+aside .text-solar-yellow,
+.velvet-dark .text-solar-yellow {
+  color: #E0A98F !important;
+}
+
+.bg-navy-deep .text-solar-yellow,
+.glass-card .text-solar-yellow {
+  color: #8C4E32 !important;
+}
+
+/* Override dark backgrounds inside header/footer/sidebar explicitly */
+#site-header {
+  background: rgba(28, 11, 20, 0.94) !important;
+  border-color: rgba(224, 169, 143, 0.28) !important;
+}
+
+#site-footer {
+  background: #1C0B14 !important;
+  border-color: rgba(224, 169, 143, 0.25) !important;
+  color: #F5EBE6 !important;
+}
+
+/* Animations */
+@keyframes surfaceEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-surface-enter {
+  animation: surfaceEnter 320ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@keyframes pulseDrop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.04); }
+}
+
+@keyframes ringSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fuelWave {
+  0%, 100% { opacity: 0.88; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.03); }
+}
+
+.animate-fuel-drop { animation: pulseDrop 2.4s ease-in-out infinite; }
+.animate-ring-spin { animation: ringSpin 14s linear infinite; }
+.animate-pump-glow { animation: fuelWave 2s ease-in-out infinite; }
+
+/* Toast notification */
+#ai-bunk-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 80;
+  max-width: min(420px, calc(100vw - 48px));
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms ease-out;
+}
+
+#ai-bunk-toast.toast-hidden {
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fuel-drop,
+  .animate-ring-spin,
+  .animate-pump-glow,
+  .animate-surface-enter {
+    animation: none !important;
+  }
+  .glass-card-lift:hover { transform: none !important; }
+}
+
+/* Bottom App Navigation Bar (Mobile natural + Desktop App Mode) */
+#app-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 45;
+  background: rgba(28, 11, 20, 0.96);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(224, 169, 143, 0.28);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Mobile viewport gets bottom bar padding automatically */
+@media (max-width: 1023px) {
+  body.has-app-nav {
+    padding-bottom: 74px;
+  }
+}
+
+/* Desktop App Format Toggle Shell */
+body.app-mode {
+  background: #14080E !important;
+  background-image:
+    radial-gradient(ellipse 65% 50% at 50% 0%, rgba(224, 169, 143, 0.22), transparent 60%),
+    linear-gradient(180deg, #1C0B14 0%, #2A121F 100%) !important;
+  padding-bottom: 84px !important;
+}
+
+body.app-mode #site-header,
+body.app-mode main,
+body.app-mode #site-footer {
+  max-width: 440px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+body.app-mode #site-header {
+  border-radius: 0 0 18px 18px;
+  border-left: 1px solid rgba(224, 169, 143, 0.28);
+  border-right: 1px solid rgba(224, 169, 143, 0.28);
+}
+
+body.app-mode #site-header nav[aria-label="Primary Navigation"] {
+  display: none !important;
+}
+
+body.app-mode main {
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+  padding-top: 18px !important;
+  background-image: linear-gradient(180deg, #1C0B14 0%, #5B2E3C 220px, #EED5C7 420px, #FDFBF7 620px);
+  border-left: 1px solid rgba(224, 169, 143, 0.22);
+  border-right: 1px solid rgba(224, 169, 143, 0.22);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+body.app-mode #app-bottom-nav {
+  display: flex !important;
+  max-width: 440px;
+  margin: 0 auto;
+  border-radius: 20px 20px 0 0;
+  border-left: 1px solid rgba(224, 169, 143, 0.28);
+  border-right: 1px solid rgba(224, 169, 143, 0.28);
+}
+
+body.app-mode #site-footer {
+  display: none !important;
+}
+
+/* Force single-column compact cards inside App Mode */
+body.app-mode .grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+body.app-mode .lg\:col-span-7,
+body.app-mode .lg\:col-span-5,
+body.app-mode .lg\:col-span-2,
+body.app-mode .sm\:col-span-2 {
+  grid-column: span 1 / span 1 !important;
+}
+
+/* Crisp White Printable Receipt */
+@media print {
+  header,
+  footer.site-footer,
+  #app-bottom-nav,
+  .no-print,
+  #ai-bunk-toast,
+  #mobile-nav { display: none !important; }
+  body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #1C0B14 !important;
+    padding-bottom: 0 !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+  }
+  .receipt-card {
+    background: #FFFFFF !important;
+    color: #1C0B14 !important;
+    border: 1.5px solid #D1B8AA !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+}
