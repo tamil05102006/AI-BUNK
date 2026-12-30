@@ -128,6 +128,7 @@
           dieselPrice: 94.24,
           upiId: DEFAULT_UPI_ID,
           qrImageDataUrl: '',
+          mapsUrl: '',
           lastUpdated: nowStr,
           isSample: true
         }
@@ -656,6 +657,74 @@
     }) || null;
   }
 
+  function isSafeHttpUrl(url) {
+    var raw = String(url || '').trim();
+    if (!raw) return false;
+    try {
+      var u = new URL(raw);
+      return u.protocol === 'https:' || u.protocol === 'http:';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function extractMapsQuery(mapsUrl, fallbackQuery) {
+    var raw = String(mapsUrl || '').trim();
+    if (!raw) return String(fallbackQuery || '').trim();
+    var coordMatch = raw.match(/^\s*(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
+    if (coordMatch) return coordMatch[1] + ',' + coordMatch[2];
+    var pinMatch = raw.match(/!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+    if (pinMatch) return pinMatch[1] + ',' + pinMatch[2];
+    var atMatch = raw.match(/@(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/);
+    if (atMatch) return atMatch[1] + ',' + atMatch[2];
+    if (/^https?:\/\//i.test(raw)) {
+      try {
+        var u = new URL(raw);
+        var host = u.hostname.toLowerCase();
+        var isShort = host === 'maps.app.goo.gl' || host === 'goo.gl';
+        var q = u.searchParams.get('q') || u.searchParams.get('query') || u.searchParams.get('destination') || u.searchParams.get('ll');
+        if (q) return q;
+        if (!isShort) {
+          var placeMatch = u.pathname.match(/\/maps\/place\/([^\/]+)/);
+          if (placeMatch) return decodeURIComponent(placeMatch[1].replace(/\+/g, ' '));
+        }
+        return String(fallbackQuery || '').trim();
+      } catch (e) {
+        return String(fallbackQuery || '').trim();
+      }
+    }
+    return raw;
+  }
+
+  function getMapsEmbedUrl(bunk) {
+    if (!bunk) return '';
+    var fallback = [bunk.name, bunk.address, bunk.location].filter(Boolean).join(', ');
+    var q = extractMapsQuery(bunk.mapsUrl, fallback);
+    if (!q) return '';
+    return 'https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=15&output=embed';
+  }
+
+  function getMapsDirectionsUrl(bunk) {
+    if (!bunk) return '#';
+    var raw = String(bunk.mapsUrl || '').trim();
+    var fallback = [bunk.name, bunk.address, bunk.location].filter(Boolean).join(', ');
+    var q = extractMapsQuery(raw, fallback);
+    if (q && q !== fallback) {
+      return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q);
+    }
+    if (isSafeHttpUrl(raw)) return raw;
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q || fallback);
+  }
+
+  function getMapsOpenUrl(bunk) {
+    if (!bunk) return '#';
+    var raw = String(bunk.mapsUrl || '').trim();
+    if (isSafeHttpUrl(raw)) return raw;
+    var fallback = [bunk.name, bunk.address, bunk.location].filter(Boolean).join(', ');
+    var q = extractMapsQuery(raw, fallback);
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q || fallback);
+  }
+
   function getBunkById(state, bunkId) {
     var s = state || loadState();
     if (!bunkId) return null;
@@ -1083,6 +1152,10 @@
     getActiveSubscription: getActiveSubscription,
     getBunkById: getBunkById,
     getBunksByLocation: getBunksByLocation,
+    isSafeHttpUrl: isSafeHttpUrl,
+    getMapsEmbedUrl: getMapsEmbedUrl,
+    getMapsDirectionsUrl: getMapsDirectionsUrl,
+    getMapsOpenUrl: getMapsOpenUrl,
     getUpiDiscountPercent: getUpiDiscountPercent,
     computeOrderTotals: computeOrderTotals,
     logAdminActivity: logAdminActivity,

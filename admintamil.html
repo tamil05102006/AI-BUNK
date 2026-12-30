@@ -161,8 +161,19 @@
             <label class="font-label text-label-sm text-ink-secondary">Petrol Price (₹/L)<input name="petrol" type="number" step="0.01" min="1" required placeholder="0.00" class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3 py-2 font-mono text-ink-primary"></label>
             <label class="font-label text-label-sm text-ink-secondary">Diesel Price (₹/L)<input name="diesel" type="number" step="0.01" min="1" required placeholder="0.00" class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3 py-2 font-mono text-ink-primary"></label>
             <label class="font-label text-label-sm text-ink-secondary">Registered UPI ID<input name="upiId" type="text" required placeholder="merchant@bank" class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3 py-2 font-mono text-ink-primary"></label>
+            <label class="font-label text-label-sm text-ink-secondary sm:col-span-2 lg:col-span-3">Google Maps Link or Coordinates (Optional)
+              <input name="mapsUrl" id="new-bunk-maps-input" type="text" placeholder="Paste Google Maps share link, full URL, or coordinates (e.g. 11.5762, 77.5897)" class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3 py-2 text-ink-primary">
+              <span class="block mt-1 text-[11px] text-ink-muted font-body">Supports Google Maps links (maps.app.goo.gl / google.com/maps), place names, or latitude,longitude for exact pin preview &amp; Get Directions.</span>
+            </label>
           </div>
-          <button type="submit" class="self-end px-6 py-2.5 rounded-full bg-gradient-to-r from-neon-green to-electric-blue text-on-neon-green font-label text-label-sm">Save Petrol Bunk</button>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" id="btn-preview-new-map" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-electric-blue/50 text-electric-blue hover:bg-info-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span>
+              <span>Preview Map</span>
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-neon-green to-electric-blue text-on-neon-green font-label text-label-sm">Save Petrol Bunk</button>
+          </div>
+          <div id="new-bunk-map-preview" class="hidden rounded-xl overflow-hidden border border-navy-border bg-navy-deep"></div>
         </form>
 
         <div id="bunks-editor-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -470,6 +481,10 @@
         });
 
         document.getElementById('bunks-editor-grid').innerHTML = state.bunks.map(function (b) {
+          var embedUrl = AIBunk.getMapsEmbedUrl(b);
+          var dirUrl = AIBunk.getMapsDirectionsUrl(b);
+          var openUrl = AIBunk.getMapsOpenUrl(b);
+          var hasCustomMap = Boolean(b.mapsUrl && String(b.mapsUrl).trim());
           return '<form data-bid="' + AIBunk.escapeHtml(b.id) + '" class="b-edit glass-card rounded-xl p-5 flex flex-col gap-3">' +
             '<div class="flex items-start justify-between gap-2">' +
               '<div><h3 class="font-title text-title-md text-ink-primary">' + AIBunk.escapeHtml(b.name) + '</h3>' +
@@ -481,12 +496,49 @@
               '<label class="text-[12px] text-ink-muted">Diesel (₹/L)<input name="diesel" type="number" step="0.01" value="' + b.dieselPrice + '" class="mt-1 w-full rounded bg-navy-deep border border-navy-border px-2.5 py-1.5 font-mono text-energy-orange"></label>' +
             '</div>' +
             '<label class="text-[12px] text-ink-muted">UPI ID<input name="upi" type="text" value="' + AIBunk.escapeHtml(b.upiId || '') + '" class="mt-1 w-full rounded bg-navy-deep border border-navy-border px-2.5 py-1.5 font-mono text-solar-yellow"></label>' +
+            '<label class="text-[12px] text-ink-muted">Google Maps Link / Coordinates<input name="mapsUrl" type="text" value="' + AIBunk.escapeHtml(b.mapsUrl || '') + '" placeholder="https://maps.app.goo.gl/... or 11.5762, 77.5897" class="mt-1 w-full rounded bg-navy-deep border border-navy-border px-2.5 py-1.5 text-[12px] text-ink-primary"></label>' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<button type="button" data-preview-b="' + AIBunk.escapeHtml(b.id) + '" class="preview-b-map inline-flex items-center gap-1 px-3 py-1 rounded-full border border-electric-blue/50 text-electric-blue hover:bg-info-container font-label text-[11px]">' +
+                '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">map</span>' + (hasCustomMap ? 'Toggle Map' : 'Preview Map') +
+              '</button>' +
+              '<a href="' + AIBunk.escapeHtml(openUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-navy-border text-ink-secondary hover:border-solar-yellow hover:text-solar-yellow font-label text-[11px]">' +
+                '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>Open Maps' +
+              '</a>' +
+              '<a href="' + AIBunk.escapeHtml(dirUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-info-container border border-electric-blue/40 text-electric-blue hover:opacity-90 font-label text-[11px]">' +
+                '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">directions</span>Get Directions' +
+              '</a>' +
+            '</div>' +
+            '<div data-map-wrap="' + AIBunk.escapeHtml(b.id) + '" class="' + (hasCustomMap ? '' : 'hidden ') + 'rounded-xl overflow-hidden border border-navy-border bg-navy-deep">' +
+              (hasCustomMap && embedUrl ? '<iframe title="Map of ' + AIBunk.escapeHtml(b.name) + '" src="' + AIBunk.escapeHtml(embedUrl) + '" class="w-full h-44 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>' : '') +
+            '</div>' +
             '<div class="flex items-center justify-between pt-1">' +
               '<label class="inline-flex items-center gap-2 text-[12px] text-ink-secondary"><input name="avail" type="checkbox" ' + (b.fuelAvailable ? 'checked' : '') + ' class="rounded bg-navy-deep border-navy-border text-neon-green">Fuel Available</label>' +
               '<button type="submit" class="px-4 py-1.5 rounded-full bg-electric-blue text-on-electric-blue font-label text-[12px]">Update Bunk</button>' +
             '</div>' +
           '</form>';
         }).join('') || '<p class="text-ink-muted">No petrol bunks added yet.</p>';
+
+        document.querySelectorAll('.preview-b-map').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var bid = btn.getAttribute('data-preview-b');
+            var form = btn.closest('form');
+            var wrap = form.querySelector('[data-map-wrap="' + bid + '"]');
+            var b = AIBunk.getBunkById(state, bid);
+            if (!wrap || !b) return;
+            var isHidden = wrap.classList.contains('hidden');
+            if (isHidden) {
+              var draftUrl = form.elements.mapsUrl.value.trim();
+              var tempBunk = Object.assign({}, b, { mapsUrl: draftUrl });
+              var url = AIBunk.getMapsEmbedUrl(tempBunk);
+              wrap.innerHTML = url
+                ? '<iframe title="Map Preview" src="' + AIBunk.escapeHtml(url) + '" class="w-full h-44 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>'
+                : '<p class="p-3 text-[12px] text-ink-muted">Enter a location or Google Maps link to preview.</p>';
+              wrap.classList.remove('hidden');
+            } else {
+              wrap.classList.add('hidden');
+            }
+          });
+        });
 
         document.querySelectorAll('.b-edit').forEach(function (f) {
           f.addEventListener('submit', function (e) {
@@ -496,13 +548,14 @@
             b.petrolPrice = Math.round(parseFloat(f.elements.petrol.value) * 100) / 100;
             b.dieselPrice = Math.round(parseFloat(f.elements.diesel.value) * 100) / 100;
             b.upiId = f.elements.upi.value.trim();
+            b.mapsUrl = f.elements.mapsUrl.value.trim();
             b.fuelAvailable = f.elements.avail.checked;
             b.lastUpdated = AIBunk.formatDateTime(new Date());
-            AIBunk.logAdminActivity(state, 'Updated rates/UPI for ' + b.name + ' (' + b.location + ').');
+            AIBunk.logAdminActivity(state, 'Updated rates/UPI/Maps link for ' + b.name + ' (' + b.location + ').');
             AIBunk.saveState(state);
             renderLocationsAndBunks();
             renderQR();
-            AIBunk.showToast('Updated ' + b.name);
+            AIBunk.showToast('Updated ' + b.name + ' & synced live!');
           });
         });
         document.querySelectorAll('.del-b').forEach(function (btn) {
@@ -528,6 +581,24 @@
         renderLocationsAndBunks();
       });
 
+      document.getElementById('btn-preview-new-map').addEventListener('click', function () {
+        var f = document.getElementById('add-bunk-form');
+        var wrap = document.getElementById('new-bunk-map-preview');
+        var tempBunk = {
+          name: f.elements.name.value.trim(),
+          address: f.elements.address.value.trim(),
+          location: f.elements.location.value,
+          mapsUrl: f.elements.mapsUrl.value.trim()
+        };
+        var url = AIBunk.getMapsEmbedUrl(tempBunk);
+        if (!url) {
+          AIBunk.showToast('Enter a location, bunk name, or Google Maps link first.', 'warn');
+          return;
+        }
+        wrap.innerHTML = '<iframe title="New Bunk Map Preview" src="' + AIBunk.escapeHtml(url) + '" class="w-full h-56 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>';
+        wrap.classList.remove('hidden');
+      });
+
       document.getElementById('add-bunk-form').addEventListener('submit', function (e) {
         e.preventDefault();
         var f = e.target;
@@ -540,6 +611,7 @@
           petrolPrice: Math.round(parseFloat(f.elements.petrol.value) * 100) / 100,
           dieselPrice: Math.round(parseFloat(f.elements.diesel.value) * 100) / 100,
           upiId: f.elements.upiId.value.trim(),
+          mapsUrl: f.elements.mapsUrl.value.trim(),
           qrImageDataUrl: '',
           lastUpdated: AIBunk.formatDateTime(new Date())
         };
@@ -547,6 +619,8 @@
         AIBunk.logAdminActivity(state, 'Added petrol bunk: ' + b.name + ' (' + b.location + ').');
         AIBunk.saveState(state);
         f.reset();
+        document.getElementById('new-bunk-map-preview').classList.add('hidden');
+        document.getElementById('new-bunk-map-preview').innerHTML = '';
         renderLocationsAndBunks();
         renderQR();
         AIBunk.showToast('Added ' + b.name);
