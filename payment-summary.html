@@ -49,6 +49,12 @@
 
       <!-- Status Banner -->
       <div id="verify-message" class="hidden rounded-xl border p-4 font-body text-body-md"></div>
+      <div id="recharge-cta-wrap" class="hidden flex justify-end">
+        <a href="fastag-recharge.html" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+          <span>Recharge FASTag Now</span>
+        </a>
+      </div>
 
       <!-- Clearly Labelled Simulated Verification Controls -->
       <div id="verify-controls" class="rounded-xl bg-navy-deep border border-dashed border-solar-yellow/50 p-5 flex flex-col gap-3">
@@ -128,7 +134,7 @@
           amountPaid: totals.finalAmount,
           paymentMethod: totals.method,
           paymentDetail: totals.method === 'FASTag'
-            ? 'FASTag (' + user.fastagNumber + ')'
+            ? 'FASTag (' + ((state.order.fastagId) || (AIBunk.getFastagByUser(state, user.id) || {}).fastagId || user.fastagNumber || 'UNREGISTERED') + ')'
             : (state.order.upiApp || 'UPI') + ' (' + totals.bunk.upiId + ')',
           gatewayTransactionId: null,
           status: 'PENDING',
@@ -177,20 +183,33 @@
 
       document.getElementById('btn-sim-success').addEventListener('click', function () {
         if (tx.status === 'SUCCESS') return; // Prevent duplicate processing
+        var rcCta = document.getElementById('recharge-cta-wrap');
+        rcCta.classList.add('hidden');
         if (tx.paymentMethod === 'FASTag') {
           var liveUser = AIBunk.getCurrentUser(state);
+          var liveReg = AIBunk.getFastagByUser(state, liveUser.id);
+          if (!liveReg || liveReg.status !== 'ACTIVE') {
+            tx.status = 'FAILED';
+            AIBunk.saveState(state);
+            updateUI('FAILED', 'FASTag ID is not registered or suspended. Please register FASTag first.', 'bg-error-container border-error text-error');
+            AIBunk.showToast('Valid active FASTag registration required.', 'error');
+            return;
+          }
           var sub = AIBunk.getActiveSubscription(state, liveUser.id);
           var isUnlimited = sub && sub.unlimited;
           if (!isUnlimited && liveUser.fastagBalance < tx.amountPaid) {
             tx.status = 'FAILED';
             AIBunk.saveState(state);
-            updateUI('FAILED', 'AMOUNT NOT AVAILABLE IN YOUR FASTAG', 'bg-error-container border-error text-error');
+            updateUI('FAILED', 'AMOUNT NOT AVAILABLE IN YOUR FASTAG — Please recharge your FASTag to continue.', 'bg-error-container border-error text-error');
+            rcCta.classList.remove('hidden');
             AIBunk.showToast('AMOUNT NOT AVAILABLE IN YOUR FASTAG', 'error');
             return;
           }
           if (!isUnlimited) {
             liveUser.fastagBalance = Math.max(0, Math.round((liveUser.fastagBalance - tx.amountPaid) * 100) / 100);
           }
+          tx.fastagId = liveReg.fastagId;
+          tx.paymentDetail = 'FASTag (' + liveReg.fastagId + ')';
         }
         tx.status = 'SUCCESS';
         tx.gatewayTransactionId = 'SIM-GW-' + Date.now();

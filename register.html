@@ -101,7 +101,8 @@
           mobile: f.elements.mobile.value.trim(),
           vehicleNumber: f.elements.vehicleNumber.value.trim().toUpperCase(),
           passwordHash: hash,
-          fastagNumber: 'FASTAG-' + Math.floor(1000 + Math.random() * 9000) + '-' + Math.floor(1000 + Math.random() * 9000),
+          fastagNumber: '',
+          fastagRegistered: false,
           fastagBalance: 0,
           emailVerified: false,
           createdAt: AIBunk.formatDateTime(new Date())

@@ -24,10 +24,22 @@
       </div>
       <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-xl bg-navy-deep border border-navy-border p-4 shrink-0">
         <div><dt class="text-[11px] text-ink-muted uppercase">Customer</dt><dd id="r-name" class="font-title text-ink-primary">Login required</dd></div>
-        <div><dt class="text-[11px] text-ink-muted uppercase">FASTag No.</dt><dd id="r-ft" class="font-mono text-mono-md text-electric-blue">—</dd></div>
+        <div><dt class="text-[11px] text-ink-muted uppercase">FASTag ID</dt><dd id="r-ft" class="font-mono text-mono-md text-electric-blue">—</dd></div>
         <div><dt class="text-[11px] text-ink-muted uppercase">Vehicle</dt><dd id="r-veh" class="font-mono text-mono-md text-ink-primary">—</dd></div>
         <div><dt class="text-[11px] text-ink-muted uppercase">Balance</dt><dd id="r-bal" class="font-mono text-mono-md text-neon-green tabular-nums">₹0.00</dd></div>
       </dl>
+    </section>
+
+    <!-- FASTag Registration Required Banner -->
+    <section id="ft-reg-needed" class="hidden glass-card rounded-2xl p-6 border-2 border-electric-blue/50 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-start gap-3">
+        <span class="material-symbols-outlined text-electric-blue text-headline-md shrink-0" aria-hidden="true">badge</span>
+        <div>
+          <h2 id="ft-reg-needed-title" class="font-headline text-headline-md text-ink-primary">Register Your FASTag First</h2>
+          <p id="ft-reg-needed-desc" class="font-body text-body-md text-ink-secondary">Generate your unique AI BUNK FASTag ID (<span class="font-mono text-electric-blue">AIBFT-YYYY-XXXXXX</span>) before recharging or paying via FASTag.</p>
+        </div>
+      </div>
+      <a href="fastag-register.html" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-sm whitespace-nowrap">Register FASTag Now</a>
     </section>
 
     <!-- Active Subscription Status Banner -->
@@ -110,11 +122,32 @@
       }
 
       function renderHeader() {
+        var reg = user ? AIBunk.getFastagByUser(state, user.id) : null;
         document.getElementById('r-name').textContent = user ? user.fullName : 'Login required';
-        document.getElementById('r-ft').textContent = user ? user.fastagNumber : '—';
-        document.getElementById('r-veh').textContent = user ? user.vehicleNumber : '—';
+        document.getElementById('r-ft').textContent = reg ? reg.fastagId : (user ? 'Not Registered' : '—');
+        document.getElementById('r-veh').textContent = reg ? reg.vehicleNumber : (user ? user.vehicleNumber : '—');
         document.getElementById('r-bal').textContent = user ? AIBunk.formatINR(user.fastagBalance) : '₹0.00';
         document.getElementById('rc-upi').textContent = state.fastagRechargeUpiId;
+
+        var regBanner = document.getElementById('ft-reg-needed');
+        var btnRc = document.getElementById('btn-recharge');
+        if (user && !reg) {
+          regBanner.classList.remove('hidden');
+          document.getElementById('ft-reg-needed-title').textContent = 'Register Your FASTag First';
+          document.getElementById('ft-reg-needed-desc').textContent = 'Generate your unique AI BUNK FASTag ID before recharging or paying via FASTag.';
+          btnRc.disabled = true;
+          btnRc.classList.add('opacity-50', 'cursor-not-allowed');
+        } else if (user && reg && reg.status !== 'ACTIVE') {
+          regBanner.classList.remove('hidden');
+          document.getElementById('ft-reg-needed-title').textContent = 'FASTag Suspended';
+          document.getElementById('ft-reg-needed-desc').textContent = 'Your FASTag (' + reg.fastagId + ') is currently suspended. Contact Administrator to reactivate.';
+          btnRc.disabled = true;
+          btnRc.classList.add('opacity-50', 'cursor-not-allowed');
+        } else {
+          regBanner.classList.add('hidden');
+          btnRc.disabled = false;
+          btnRc.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
 
         var sub = user ? AIBunk.getActiveSubscription(state, user.id) : null;
         var card = document.getElementById('active-sub-card');
@@ -199,11 +232,23 @@
         var now = new Date();
 
         var liveUser = AIBunk.getCurrentUser(state);
+        var reg = AIBunk.getFastagByUser(state, liveUser.id);
+        if (!reg) {
+          AIBunk.showToast('Please register your FASTag first to get your FASTag ID.', 'warn');
+          setTimeout(function () { window.location.href = 'fastag-register.html'; }, 700);
+          return;
+        }
+        if (reg.status !== 'ACTIVE') {
+          AIBunk.showToast('Your FASTag is suspended. Contact Admin.', 'error');
+          return;
+        }
         liveUser.fastagBalance = Math.round((liveUser.fastagBalance + amount) * 100) / 100;
+        reg.lastRechargedAt = AIBunk.formatDateTime(now);
 
         state.recharges.unshift({
           id: AIBunk.generateRechargeId(state.recharges),
           userId: liveUser.id,
+          fastagId: reg.fastagId,
           dateDisplay: AIBunk.formatDateDisplay(now),
           planTitle: custom > 0 ? 'Wallet Top-Up' : plan.title,
           amount: amount,
@@ -244,7 +289,7 @@
       renderHistory();
 
       AIBunk.onCloudSync(function (latest, keys) {
-        if (!keys || keys.indexOf('config') !== -1 || keys.indexOf('users') !== -1 || keys.indexOf('recharges') !== -1 || keys.indexOf('subscriptions') !== -1) {
+        if (!keys || keys.indexOf('config') !== -1 || keys.indexOf('users') !== -1 || keys.indexOf('fastag_registrations') !== -1 || keys.indexOf('recharges') !== -1 || keys.indexOf('subscriptions') !== -1) {
           state = latest;
           user = AIBunk.getCurrentUser(state);
           if (state.plans.length && !state.plans.some(function (p) { return p.id === selectedPlanId; })) {

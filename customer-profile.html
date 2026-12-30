@@ -70,7 +70,10 @@
               <div><dt class="text-[11px] text-ink-muted uppercase">Your Transactions</dt><dd id="p-tx-count" class="font-mono text-ink-primary">0</dd></div>
             </dl>
           </div>
-          <a href="transaction-history.html" class="w-full text-center py-2.5 rounded-full border border-electric-blue text-electric-blue hover:bg-info-container font-label text-label-sm">View Transaction History</a>
+          <div class="flex flex-col gap-2.5">
+            <a id="p-ft-action" href="fastag-register.html" class="w-full text-center py-2.5 rounded-full bg-gradient-to-r from-rose-gold to-soft-copper text-velvet-wine font-label text-label-sm">Register FASTag</a>
+            <a href="transaction-history.html" class="w-full text-center py-2.5 rounded-full border border-electric-blue text-electric-blue hover:bg-info-container font-label text-label-sm">View Transaction History</a>
+          </div>
         </article>
       </section>
     </div>
@@ -95,6 +98,7 @@
       document.getElementById('profile-wrap').classList.remove('hidden');
       function render() {
         var sub = AIBunk.getActiveSubscription(state, user.id);
+        var reg = AIBunk.getFastagByUser(state, user.id);
         var myTx = state.transactions.filter(function (t) { return t.userId === user.id; });
         document.getElementById('p-name').textContent = user.fullName;
         document.getElementById('p-veh-top').textContent = user.vehicleNumber;
@@ -102,7 +106,8 @@
         document.getElementById('e-email').value = user.email;
         document.getElementById('e-mobile').value = user.mobile;
         document.getElementById('e-veh').value = user.vehicleNumber;
-        document.getElementById('p-ft').textContent = user.fastagNumber;
+        document.getElementById('p-ft').textContent = reg ? (reg.fastagId + ' (' + reg.status + ')') : 'Not Registered yet';
+        document.getElementById('p-ft-action').textContent = reg ? 'View Digital FASTag Card' : 'Register FASTag to Get ID';
         document.getElementById('p-bal').textContent = AIBunk.formatINR(user.fastagBalance);
         document.getElementById('p-plan').textContent = sub ? (sub.planTitle + ' (Valid until ' + sub.expiryDate + ')') : 'No active plan';
         document.getElementById('p-tx-count').textContent = myTx.length;
@@ -126,16 +131,18 @@
       render();
 
       AIBunk.onCloudSync(function (latest, keys) {
-        if (!keys || keys.indexOf('users') !== -1 || keys.indexOf('subscriptions') !== -1 || keys.indexOf('transactions') !== -1) {
+        if (!keys || keys.indexOf('users') !== -1 || keys.indexOf('fastag_registrations') !== -1 || keys.indexOf('subscriptions') !== -1 || keys.indexOf('transactions') !== -1) {
           state = latest;
           var refreshed = AIBunk.getCurrentUser(state);
           if (!refreshed) return;
           user = refreshed;
           var sub = AIBunk.getActiveSubscription(state, user.id);
+          var reg = AIBunk.getFastagByUser(state, user.id);
           var myTx = state.transactions.filter(function (t) { return t.userId === user.id; });
           document.getElementById('p-name').textContent = user.fullName;
           document.getElementById('p-veh-top').textContent = user.vehicleNumber;
-          document.getElementById('p-ft').textContent = user.fastagNumber;
+          document.getElementById('p-ft').textContent = reg ? (reg.fastagId + ' (' + reg.status + ')') : 'Not Registered yet';
+          document.getElementById('p-ft-action').textContent = reg ? 'View Digital FASTag Card' : 'Register FASTag to Get ID';
           document.getElementById('p-bal').textContent = AIBunk.formatINR(user.fastagBalance);
           document.getElementById('p-plan').textContent = sub ? (sub.planTitle + ' (Valid until ' + sub.expiryDate + ')') : 'No active plan';
           document.getElementById('p-tx-count').textContent = myTx.length;

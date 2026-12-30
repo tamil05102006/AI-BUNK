@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-bunk-pwa-v3';
+const CACHE_NAME = 'ai-bunk-pwa-v4';
 const CORE_ASSETS = [
   'index.html',
   'home.html',
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   'payment-method.html',
   'payment-summary.html',
   'fuel-filling-status.html',
+  'fastag-register.html',
   'fastag-recharge.html',
   'offers-rewards.html',
   'transaction-history.html',

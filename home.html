@@ -75,6 +75,7 @@
         <div>
           <span class="font-label text-label-sm text-ink-secondary uppercase">FASTag Balance</span>
           <p id="stat-ft-bal" class="font-mono text-mono-lg text-neon-green tabular-nums mt-1">₹0.00</p>
+          <a id="stat-ft-link" href="fastag-register.html" class="inline-block mt-1 font-label text-[11px] text-electric-blue hover:underline">Register FASTag →</a>
         </div>
         <div class="w-12 h-12 rounded-xl bg-info-container text-electric-blue flex items-center justify-center">
           <span class="material-symbols-outlined text-headline-md" aria-hidden="true">contactless</span>
@@ -169,8 +170,10 @@
         }
 
         if (user) {
+          var reg = AIBunk.getFastagByUser(state, user.id);
           document.getElementById('hero-auth-badge').textContent = 'Signed in as ' + user.fullName;
           document.getElementById('stat-ft-bal').textContent = AIBunk.formatINR(user.fastagBalance);
+          document.getElementById('stat-ft-link').textContent = reg ? ('FASTag: ' + reg.fastagId + ' →') : 'Register FASTag →';
           var cta = document.getElementById('hero-login-cta');
           cta.href = 'customer-profile.html';
           cta.innerHTML = '<span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_circle</span><span>My Profile</span>';
@@ -179,6 +182,7 @@
         } else {
           document.getElementById('hero-auth-badge').textContent = 'Welcome to Fuel Future';
           document.getElementById('stat-ft-bal').textContent = '₹0.00';
+          document.getElementById('stat-ft-link').textContent = 'Register FASTag →';
           document.getElementById('stat-active-plan').textContent = 'None';
         }
 

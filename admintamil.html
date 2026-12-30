@@ -66,7 +66,8 @@
         <button type="button" data-tab="bunks" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">local_gas_station</span>Locations &amp; Bunks</button>
         <button type="button" data-tab="qr" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">qr_code_2</span>UPI QR Codes</button>
         <button type="button" data-tab="offers" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">loyalty</span>Offers &amp; Plans</button>
-        <button type="button" data-tab="customers" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">group</span>Customers &amp; FASTag</button>
+        <button type="button" data-tab="customers" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">group</span>Customers</button>
+        <button type="button" data-tab="fastag" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">badge</span>FASTag Registrations</button>
         <button type="button" data-tab="tx" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">receipt_long</span>Transactions &amp; Monitor</button>
         <button type="button" data-tab="logs" class="adm-tab flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-sm text-left"><span class="material-symbols-outlined text-title-md">history</span>Activity Logs</button>
         <div class="border-t border-rose-gold/25 mt-3 pt-3 flex flex-col gap-1">
@@ -103,6 +104,7 @@
           <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">Diesel Sales</span><p id="k-diesel" class="font-mono text-mono-lg text-energy-orange tabular-nums mt-1">0 L</p></article>
           <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">FASTag Payments</span><p id="k-ft" class="font-mono text-mono-lg text-neon-green tabular-nums mt-1">0</p></article>
           <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">UPI Payments</span><p id="k-upi" class="font-mono text-mono-lg text-solar-yellow tabular-nums mt-1">0</p></article>
+          <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">Registered FASTags</span><p id="k-ft-reg" class="font-mono text-mono-lg text-electric-blue tabular-nums mt-1">0</p></article>
         </div>
 
         <article class="glass-card rounded-2xl p-6 flex flex-wrap items-center gap-8">
@@ -296,6 +298,44 @@
         </div>
       </section>
 
+      <!-- TAB: FASTag Registrations List -->
+      <section id="panel-fastag" class="adm-panel hidden flex flex-col gap-5">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">Total Registered</span><p id="ftr-total" class="font-mono text-mono-lg text-electric-blue tabular-nums mt-1">0</p></article>
+          <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">Active Tags</span><p id="ftr-active" class="font-mono text-mono-lg text-neon-green tabular-nums mt-1">0</p></article>
+          <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">Suspended</span><p id="ftr-susp" class="font-mono text-mono-lg text-error tabular-nums mt-1">0</p></article>
+          <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">Combined Balance</span><p id="ftr-bal" class="font-mono text-mono-lg text-solar-yellow tabular-nums mt-1">₹0.00</p></article>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-headline text-headline-md text-ink-primary">Customer FASTag Register List</h2>
+              <p class="font-body text-body-md text-ink-secondary">Live synced list of all registered FASTag IDs. Credit test balance, suspend/reactivate, or remove registrations.</p>
+            </div>
+            <input id="ftr-search" type="search" placeholder="Search FASTag ID, name, vehicle..." class="min-w-[240px] rounded-lg border border-navy-border bg-navy-deep px-4 py-2 text-[13px] text-ink-primary">
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-navy-border">
+            <table class="w-full text-left border-collapse text-[13px]">
+              <thead class="bg-navy-deep border-b border-navy-border text-ink-muted uppercase font-label text-[11px]">
+                <tr>
+                  <th class="px-3 py-3">FASTag ID</th>
+                  <th class="px-3 py-3">Owner Name</th>
+                  <th class="px-3 py-3">Email / Mobile</th>
+                  <th class="px-3 py-3">Vehicle No.</th>
+                  <th class="px-3 py-3">Type</th>
+                  <th class="px-3 py-3">Balance</th>
+                  <th class="px-3 py-3">Registered On</th>
+                  <th class="px-3 py-3">Status</th>
+                  <th class="px-3 py-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ftr-tbody" class="divide-y divide-navy-border/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB: Transactions & Dispensing Monitor -->
       <section id="panel-tx" class="adm-panel hidden flex flex-col gap-6">
         <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
@@ -387,8 +427,8 @@
       function switchTab(tab) {
         var titles = {
           overview: 'Dashboard Analytics', logo: 'Website Logo Sync', bunks: 'Locations & Fuel Bunks',
-          qr: 'UPI QR Code Management', offers: 'Offers & Recharge Plans', customers: 'Customers & FASTag',
-          tx: 'Transactions & Dispensing', logs: 'Activity Audit Logs'
+          qr: 'UPI QR Code Management', offers: 'Offers & Recharge Plans', customers: 'Registered Customers',
+          fastag: 'FASTag Registrations', tx: 'Transactions & Dispensing', logs: 'Activity Audit Logs'
         };
         document.getElementById('adm-heading').textContent = titles[tab] || titles.overview;
         document.querySelectorAll('.adm-panel').forEach(function (p) { p.classList.toggle('hidden', p.id !== 'panel-' + tab); });
@@ -426,6 +466,7 @@
         document.getElementById('k-diesel').textContent = dL.toFixed(1) + ' L';
         document.getElementById('k-ft').textContent = ft;
         document.getElementById('k-upi').textContent = up;
+        document.getElementById('k-ft-reg').textContent = (state.fastagRegistrations || []).length;
         document.getElementById('k-donut-diesel').setAttribute('stroke-dasharray', (tot ? circ.toFixed(1) : '0') + ' ' + circ.toFixed(1));
         document.getElementById('k-donut-petrol').setAttribute('stroke-dasharray', ((pPct / 100) * circ).toFixed(1) + ' ' + circ.toFixed(1));
         document.getElementById('k-petrol-lbl').textContent = 'Petrol: ' + pL.toFixed(1) + ' L (' + pPct + '%)';
@@ -877,10 +918,11 @@
 
       function renderCustomers() {
         document.getElementById('cust-tbody').innerHTML = state.users.length ? state.users.map(function (u) {
+          var reg = AIBunk.getFastagByUser(state, u.id);
           return '<tr><td class="px-4 py-3 text-ink-primary">' + AIBunk.escapeHtml(u.fullName) + '</td>' +
             '<td class="px-4 py-3 text-ink-secondary">' + AIBunk.escapeHtml(u.email) + '</td>' +
             '<td class="px-4 py-3 font-mono">' + AIBunk.escapeHtml(u.vehicleNumber) + '</td>' +
-            '<td class="px-4 py-3 font-mono text-electric-blue">' + AIBunk.escapeHtml(u.fastagNumber) + '</td>' +
+            '<td class="px-4 py-3 font-mono text-electric-blue">' + AIBunk.escapeHtml(reg ? reg.fastagId : 'Not Registered') + '</td>' +
             '<td class="px-4 py-3 font-mono text-neon-green">' + AIBunk.formatINR(u.fastagBalance) + '</td>' +
             '<td class="px-4 py-3"><button type="button" data-topup="' + AIBunk.escapeHtml(u.id) + '" class="topup-u px-3 py-1 rounded-full bg-info-container text-electric-blue text-[11px]">+₹1,000 Test</button></td></tr>';
         }).join('') : '<tr><td colspan="6" class="px-4 py-8 text-center text-ink-muted">No registered customers yet.</td></tr>';
@@ -892,6 +934,96 @@
             AIBunk.logAdminActivity(state, 'Credited ₹1,000 simulated test balance to ' + u.email);
             AIBunk.saveState(state);
             renderCustomers();
+            renderFastagList();
+          });
+        });
+      }
+
+      var ftrSearch = document.getElementById('ftr-search');
+      if (ftrSearch) ftrSearch.addEventListener('input', renderFastagList);
+
+      function renderFastagList() {
+        var regs = Array.isArray(state.fastagRegistrations) ? state.fastagRegistrations : [];
+        var activeCount = regs.filter(function (r) { return r.status === 'ACTIVE'; }).length;
+        var suspCount = regs.length - activeCount;
+        var totalBal = 0;
+        regs.forEach(function (r) {
+          var u = state.users.find(function (x) { return x.id === r.userId; });
+          totalBal += u ? (Number(u.fastagBalance) || 0) : 0;
+        });
+        document.getElementById('ftr-total').textContent = regs.length;
+        document.getElementById('ftr-active').textContent = activeCount;
+        document.getElementById('ftr-susp').textContent = suspCount;
+        document.getElementById('ftr-bal').textContent = AIBunk.formatINR(totalBal);
+
+        var q = (ftrSearch ? ftrSearch.value : '').trim().toLowerCase();
+        var rows = regs.filter(function (r) {
+          if (!q) return true;
+          var hay = [r.fastagId, r.ownerName, r.email, r.mobile, r.vehicleNumber, r.vehicleType, r.status].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        document.getElementById('ftr-tbody').innerHTML = rows.length ? rows.map(function (r) {
+          var u = state.users.find(function (x) { return x.id === r.userId; });
+          var bal = u ? u.fastagBalance : 0;
+          var active = r.status === 'ACTIVE';
+          var badgeCls = active ? 'bg-success-container text-neon-green' : 'bg-error-container text-error';
+          return '<tr>' +
+            '<td class="px-3 py-3 font-mono font-semibold text-electric-blue whitespace-nowrap">' + AIBunk.escapeHtml(r.fastagId) + '</td>' +
+            '<td class="px-3 py-3 text-ink-primary whitespace-nowrap">' + AIBunk.escapeHtml(r.ownerName || '—') + '</td>' +
+            '<td class="px-3 py-3 text-ink-secondary">' + AIBunk.escapeHtml(r.email || '') + '<br><span class="font-mono text-[11px]">' + AIBunk.escapeHtml(r.mobile || '') + '</span></td>' +
+            '<td class="px-3 py-3 font-mono text-ink-primary whitespace-nowrap">' + AIBunk.escapeHtml(r.vehicleNumber || '—') + '</td>' +
+            '<td class="px-3 py-3 text-ink-secondary whitespace-nowrap">' + AIBunk.escapeHtml(r.vehicleType || '—') + '</td>' +
+            '<td class="px-3 py-3 font-mono text-neon-green whitespace-nowrap tabular-nums">' + AIBunk.formatINR(bal) + '</td>' +
+            '<td class="px-3 py-3 font-mono text-[11px] text-ink-secondary whitespace-nowrap">' + AIBunk.escapeHtml(r.registeredAt || '—') + '</td>' +
+            '<td class="px-3 py-3"><span class="px-2.5 py-0.5 rounded-full font-label text-[11px] ' + badgeCls + '">' + AIBunk.escapeHtml(r.status || 'ACTIVE') + '</span></td>' +
+            '<td class="px-3 py-3 whitespace-nowrap"><div class="flex items-center gap-1.5">' +
+              '<button type="button" data-ftr-topup="' + AIBunk.escapeHtml(r.userId) + '" class="ftr-topup px-2.5 py-1 rounded-full bg-info-container text-electric-blue text-[11px]">+₹1k</button>' +
+              '<button type="button" data-ftr-toggle="' + AIBunk.escapeHtml(r.fastagId) + '" class="ftr-toggle px-2.5 py-1 rounded-full border ' + (active ? 'border-solar-yellow text-solar-yellow' : 'border-neon-green text-neon-green') + ' text-[11px]">' + (active ? 'Suspend' : 'Activate') + '</button>' +
+              '<button type="button" data-ftr-del="' + AIBunk.escapeHtml(r.fastagId) + '" class="ftr-del px-2.5 py-1 rounded-full border border-error text-error text-[11px]">Delete</button>' +
+            '</div></td>' +
+          '</tr>';
+        }).join('') : '<tr><td colspan="9" class="px-4 py-8 text-center text-ink-muted">No FASTag registrations yet.</td></tr>';
+
+        document.querySelectorAll('.ftr-topup').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var u = state.users.find(function (x) { return x.id === btn.getAttribute('data-ftr-topup'); });
+            if (!u) return;
+            u.fastagBalance = Math.round((u.fastagBalance + 1000) * 100) / 100;
+            AIBunk.logAdminActivity(state, 'Credited ₹1,000 simulated test balance via FASTag list to ' + u.email);
+            AIBunk.saveState(state);
+            renderFastagList();
+            renderCustomers();
+            AIBunk.showToast('Added ₹1,000 test balance.');
+          });
+        });
+        document.querySelectorAll('.ftr-toggle').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var r = AIBunk.getFastagById(state, btn.getAttribute('data-ftr-toggle'));
+            if (!r) return;
+            r.status = r.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
+            r.updatedAt = AIBunk.formatDateTime(new Date());
+            AIBunk.logAdminActivity(state, 'Set FASTag ' + r.fastagId + ' status to ' + r.status);
+            AIBunk.saveState(state);
+            renderFastagList();
+            AIBunk.showToast(r.fastagId + ' is now ' + r.status);
+          });
+        });
+        document.querySelectorAll('.ftr-del').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var fid = btn.getAttribute('data-ftr-del');
+            var r = AIBunk.getFastagById(state, fid);
+            state.fastagRegistrations = state.fastagRegistrations.filter(function (x) { return x.fastagId !== fid; });
+            if (r) {
+              var u = state.users.find(function (x) { return x.id === r.userId; });
+              if (u) { u.fastagRegistered = false; u.fastagNumber = ''; }
+            }
+            AIBunk.logAdminActivity(state, 'Deleted FASTag registration ' + fid);
+            AIBunk.saveState(state);
+            renderFastagList();
+            renderCustomers();
+            renderOverview();
+            AIBunk.showToast('Deleted FASTag ' + fid);
           });
         });
       }
@@ -931,6 +1063,7 @@
         renderQR();
         renderOffersAndPlans();
         renderCustomers();
+        renderFastagList();
         renderTxAndLogs();
       }
 
@@ -952,6 +1085,9 @@
         }
         renderOverview();
         if (!keys || keys.indexOf('users') !== -1) renderCustomers();
+        if (!keys || keys.indexOf('fastag_registrations') !== -1 || keys.indexOf('users') !== -1) {
+          if (!isEditingInside('panel-fastag')) renderFastagList();
+        }
         if (!keys || keys.indexOf('transactions') !== -1 || keys.indexOf('dispensing_logs') !== -1 || keys.indexOf('admin_activity_logs') !== -1) {
           renderTxAndLogs();
         }

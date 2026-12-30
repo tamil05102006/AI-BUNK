@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FASTag Register — AI BUNK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen font-body antialiased flex flex-col">
+  <header id="site-header"></header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-6 py-10 flex flex-col gap-7 animate-surface-enter">
+    <section class="glass-card rounded-2xl p-7 flex flex-wrap items-end justify-between gap-4 border-electric-blue/35">
+      <div>
+        <span class="font-label text-label-sm text-electric-blue uppercase tracking-wider">Smart FASTag Onboarding</span>
+        <h1 class="font-headline text-headline-lg text-ink-primary mt-1">Customer FASTag Registration</h1>
+        <p class="font-body text-body-md text-ink-secondary mt-1">Register your vehicle to get a unique <strong>AI BUNK FASTag ID</strong>. Use this ID to recharge and pay via FASTag at any bunk.</p>
+      </div>
+      <a href="fastag-recharge.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-energy-orange/50 text-energy-orange hover:bg-energy-orange/15 font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+        <span>FASTag Recharge</span>
+      </a>
+    </section>
+
+    <!-- Guest Gate -->
+    <div id="ft-guest-card" class="hidden glass-card rounded-2xl p-10 text-center flex flex-col items-center gap-4 border-energy-orange/40">
+      <span class="material-symbols-outlined text-[48px] text-energy-orange" aria-hidden="true">lock</span>
+      <h2 class="font-headline text-headline-md text-ink-primary">Sign In to Register FASTag</h2>
+      <p class="font-body text-body-md text-ink-secondary max-w-md">Your unique FASTag ID and wallet balance are securely linked to your customer email account.</p>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <a href="login.html?next=fastag-register.html" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-sm">Customer Login</a>
+        <a href="register.html" class="px-6 py-2.5 rounded-full border border-neon-green text-neon-green font-label text-label-sm">Create Account</a>
+      </div>
+    </div>
+
+    <!-- Already Registered: Digital FASTag Card -->
+    <section id="ft-card-wrap" class="hidden flex flex-col gap-6">
+      <article class="velvet-dark rounded-2xl p-7 sm:p-8 bg-gradient-to-br from-velvet-wine via-velvet-plum to-[#3A1526] border border-rose-gold/50 shadow-2xl text-warm-cream flex flex-col gap-6">
+        <header class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span data-brand-logo="w-11 h-11"></span>
+            <div>
+              <span class="font-label text-[11px] text-rose-gold uppercase tracking-widest block">AI BUNK Digital FASTag</span>
+              <h2 id="card-owner" class="font-headline text-headline-md text-warm-cream">—</h2>
+            </div>
+          </div>
+          <span id="card-status-pill" class="px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono text-[12px] uppercase">ACTIVE</span>
+        </header>
+
+        <div class="rounded-xl bg-black/25 border border-rose-gold/30 p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="font-label text-[11px] text-blush-pearl/70 uppercase block">Your Registered FASTag ID (Use this to pay)</span>
+            <p id="card-ft-id" class="font-mono text-[26px] sm:text-[32px] font-bold text-rose-gold tracking-wider mt-1 select-all">—</p>
+          </div>
+          <button id="btn-copy-id" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-gold to-soft-copper text-velvet-wine font-label text-label-sm hover:opacity-90">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+            <span>Copy FASTag ID</span>
+          </button>
+        </div>
+
+        <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-rose-gold/25 pt-5">
+          <div><dt class="text-[11px] text-blush-pearl/70 uppercase">Vehicle No.</dt><dd id="card-veh" class="font-mono text-mono-md text-warm-cream mt-0.5">—</dd></div>
+          <div><dt class="text-[11px] text-blush-pearl/70 uppercase">Vehicle Type</dt><dd id="card-vtype" class="font-title text-warm-cream mt-0.5">—</dd></div>
+          <div><dt class="text-[11px] text-blush-pearl/70 uppercase">Registered On</dt><dd id="card-date" class="font-mono text-[12px] text-blush-pearl mt-0.5">—</dd></div>
+          <div><dt class="text-[11px] text-blush-pearl/70 uppercase">Balance</dt><dd id="card-bal" class="font-mono text-mono-lg text-emerald-300 tabular-nums mt-0.5">₹0.00</dd></div>
+        </dl>
+      </article>
+
+      <div id="card-zero-bal-alert" class="hidden glass-card rounded-xl p-5 border-2 border-solar-yellow/60 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-solar-yellow shrink-0" aria-hidden="true">account_balance_wallet</span>
+          <div>
+            <p class="font-title text-title-md text-ink-primary">Your FASTag balance is low / ₹0.00</p>
+            <p class="font-body text-body-md text-ink-secondary">FASTag la fuel pay panna munnadi balance recharge pannunga.</p>
+          </div>
+        </div>
+        <a href="fastag-recharge.html" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-sm whitespace-nowrap">Recharge FASTag Now</a>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <a href="fastag-recharge.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-lg hover:opacity-95">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bolt</span>
+          <span>Recharge FASTag</span>
+        </a>
+        <a href="payment-method.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-lg hover:opacity-95">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">payments</span>
+          <span>Pay with FASTag</span>
+        </a>
+      </div>
+
+      <!-- Update Vehicle Details -->
+      <form id="ft-update-form" class="glass-card rounded-2xl p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+        <label class="font-label text-label-sm text-ink-secondary">Update Vehicle Number
+          <input id="upd-veh" type="text" required class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3.5 py-2 font-mono uppercase text-ink-primary">
+        </label>
+        <label class="font-label text-label-sm text-ink-secondary">Vehicle Type
+          <select id="upd-vtype" class="mt-1 w-full rounded-lg border border-navy-border bg-navy-deep px-3.5 py-2 text-ink-primary">
+            <option value="Car / Jeep / Van">Car / Jeep / Van</option>
+            <option value="Two-Wheeler">Two-Wheeler</option>
+            <option value="LCV / Mini Truck">LCV / Mini Truck</option>
+            <option value="Truck / Bus">Truck / Bus</option>
+            <option value="Commercial / Fleet">Commercial / Fleet</option>
+          </select>
+        </label>
+        <button type="submit" class="px-5 py-2.5 rounded-full border border-electric-blue text-electric-blue hover:bg-info-container font-label text-label-sm">Save Vehicle Details</button>
+      </form>
+    </section>
+
+    <!-- Registration Form (for customers without FASTag ID yet) -->
+    <form id="ft-reg-form" class="hidden glass-card rounded-2xl p-8 flex flex-col gap-5 border-neon-green/35">
+      <div class="border-b border-navy-border pb-4">
+        <h2 class="font-headline text-headline-md text-ink-primary">Register New FASTag</h2>
+        <p class="font-body text-body-md text-ink-secondary mt-1">A unique FASTag ID (<span class="font-mono text-electric-blue">AIBFT-YYYY-XXXXXX</span>) will be generated instantly and synced to Admin.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="font-label text-label-sm text-ink-secondary">Customer / Owner Name
+          <input name="ownerName" type="text" required placeholder="Full Name" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 text-ink-primary">
+        </label>
+        <label class="font-label text-label-sm text-ink-secondary">Mobile Number
+          <input name="mobile" type="tel" required placeholder="+91 XXXXX XXXXX" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 font-mono text-ink-primary">
+        </label>
+        <label class="font-label text-label-sm text-ink-secondary">Vehicle Number
+          <input name="vehicleNumber" type="text" required placeholder="TN 33 AB 1234" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 font-mono uppercase text-ink-primary">
+        </label>
+        <label class="font-label text-label-sm text-ink-secondary">Vehicle Type
+          <select name="vehicleType" required class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 text-ink-primary">
+            <option value="Car / Jeep / Van">Car / Jeep / Van</option>
+            <option value="Two-Wheeler">Two-Wheeler</option>
+            <option value="LCV / Mini Truck">LCV / Mini Truck</option>
+            <option value="Truck / Bus">Truck / Bus</option>
+            <option value="Commercial / Fleet">Commercial / Fleet</option>
+          </select>
+        </label>
+        <label class="font-label text-label-sm text-ink-secondary sm:col-span-2">Tag Nickname (Optional)
+          <input name="nickname" type="text" placeholder="e.g. Personal Car / Office Bike" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 text-ink-primary">
+        </label>
+      </div>
+
+      <label class="flex items-start gap-2.5 text-body-md text-ink-secondary cursor-pointer">
+        <input id="ft-agree" type="checkbox" required class="mt-1 rounded bg-navy-deep border-navy-border text-neon-green focus:ring-neon-green">
+        <span>I confirm the vehicle details above are accurate and understand this FASTag ID is required for FASTag fuel payments (prototype simulation).</span>
+      </label>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+        <a href="home.html" class="px-5 py-2.5 rounded-full border border-navy-border text-ink-secondary hover:text-ink-primary font-label text-label-sm">Cancel</a>
+        <button type="submit" class="px-7 py-3 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-lg hover:opacity-95">
+          Register &amp; Generate FASTag ID
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script>
+    (function () {
+      AIBunk.initHeader('recharge');
+      AIBunk.initFooter();
+      AIBunk.applySyncedLogos();
+
+      var state = AIBunk.loadState();
+      var user = AIBunk.getCurrentUser(state);
+      var guestCard = document.getElementById('ft-guest-card');
+      var cardWrap = document.getElementById('ft-card-wrap');
+      var regForm = document.getElementById('ft-reg-form');
+
+      function render() {
+        user = AIBunk.getCurrentUser(state);
+        if (!user) {
+          guestCard.classList.remove('hidden');
+          cardWrap.classList.add('hidden');
+          regForm.classList.add('hidden');
+          return;
+        }
+        guestCard.classList.add('hidden');
+        var reg = AIBunk.getFastagByUser(state, user.id);
+        if (reg) {
+          regForm.classList.add('hidden');
+          cardWrap.classList.remove('hidden');
+          AIBunk.applySyncedLogos(state);
+          document.getElementById('card-owner').textContent = reg.ownerName || user.fullName;
+          document.getElementById('card-ft-id').textContent = reg.fastagId;
+          document.getElementById('card-veh').textContent = reg.vehicleNumber || user.vehicleNumber;
+          document.getElementById('card-vtype').textContent = reg.vehicleType || 'Car / Jeep / Van';
+          document.getElementById('card-date').textContent = reg.registeredAt || '—';
+          document.getElementById('card-bal').textContent = AIBunk.formatINR(user.fastagBalance);
+
+          var pill = document.getElementById('card-status-pill');
+          var active = reg.status === 'ACTIVE';
+          pill.textContent = reg.status || 'ACTIVE';
+          pill.className = active
+            ? 'px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono text-[12px] uppercase'
+            : 'px-3.5 py-1 rounded-full bg-red-500/20 border border-red-400/50 text-red-300 font-mono text-[12px] uppercase';
+
+          document.getElementById('card-zero-bal-alert').classList.toggle('hidden', Number(user.fastagBalance) > 0);
+          document.getElementById('upd-veh').value = reg.vehicleNumber || user.vehicleNumber || '';
+          document.getElementById('upd-vtype').value = reg.vehicleType || 'Car / Jeep / Van';
+        } else {
+          cardWrap.classList.add('hidden');
+          regForm.classList.remove('hidden');
+          regForm.elements.ownerName.value = regForm.elements.ownerName.value || user.fullName || '';
+          regForm.elements.mobile.value = regForm.elements.mobile.value || user.mobile || '';
+          regForm.elements.vehicleNumber.value = regForm.elements.vehicleNumber.value || user.vehicleNumber || '';
+        }
+      }
+
+      regForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        await AIBunk.ready;
+        state = AIBunk.loadState();
+        user = AIBunk.getCurrentUser(state);
+        if (!user) return;
+        if (AIBunk.getFastagByUser(state, user.id)) {
+          render();
+          return;
+        }
+        var f = regForm.elements;
+        var vehNo = f.vehicleNumber.value.trim().toUpperCase();
+        var dupVeh = (state.fastagRegistrations || []).find(function (r) {
+          return String(r.vehicleNumber || '').toUpperCase() === vehNo && r.userId !== user.id;
+        });
+        if (dupVeh) {
+          AIBunk.showToast('This vehicle number is already registered with another FASTag.', 'error');
+          return;
+        }
+        var newId = AIBunk.generateFastagId(state);
+        var nowStr = AIBunk.formatDateTime(new Date());
+        var reg = {
+          fastagId: newId,
+          userId: user.id,
+          ownerName: f.ownerName.value.trim(),
+          email: user.email,
+          mobile: f.mobile.value.trim(),
+          vehicleNumber: vehNo,
+          vehicleType: f.vehicleType.value,
+          nickname: f.nickname.value.trim(),
+          status: 'ACTIVE',
+          registeredAt: nowStr,
+          updatedAt: nowStr
+        };
+        state.fastagRegistrations.unshift(reg);
+        user.fastagNumber = newId;
+        user.fastagRegistered = true;
+        user.vehicleNumber = vehNo;
+        AIBunk.saveState(state);
+        render();
+        AIBunk.showToast('FASTag Registered! Your ID: ' + newId);
+      });
+
+      document.getElementById('ft-update-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var reg = AIBunk.getFastagByUser(state, user.id);
+        if (!reg) return;
+        var vehNo = document.getElementById('upd-veh').value.trim().toUpperCase();
+        reg.vehicleNumber = vehNo;
+        reg.vehicleType = document.getElementById('upd-vtype').value;
+        reg.updatedAt = AIBunk.formatDateTime(new Date());
+        user.vehicleNumber = vehNo;
+        AIBunk.saveState(state);
+        render();
+        AIBunk.showToast('Vehicle details updated & synced live!');
+      });
+
+      document.getElementById('btn-copy-id').addEventListener('click', function () {
+        var id = document.getElementById('card-ft-id').textContent.trim();
+        if (!id || id === '—') return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(id).then(function () {
+            AIBunk.showToast('Copied FASTag ID: ' + id);
+          }).catch(function () {
+            AIBunk.showToast('Select and copy ID: ' + id);
+          });
+        } else {
+          AIBunk.showToast('FASTag ID: ' + id);
+        }
+      });
+
+      render();
+      AIBunk.ready.then(function () {
+        state = AIBunk.loadState();
+        render();
+      });
+      AIBunk.onCloudSync(function (latest, keys) {
+        if (!keys || keys.indexOf('fastag_registrations') !== -1 || keys.indexOf('users') !== -1) {
+          state = latest;
+          render();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -54,9 +54,22 @@
             <span id="ft-plan-pill" class="px-3 py-1 rounded-full bg-navy-elevated border border-electric-blue/40 text-electric-blue font-label text-label-sm">No Plan</span>
           </header>
 
-          <label class="font-label text-label-sm text-ink-secondary">Enter / Select FASTag Card Number or QR Code
-            <input id="ft-card-input" type="text" placeholder="FASTAG-XXXX-XXXX" class="mt-1.5 w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 font-mono text-ink-primary">
-          </label>
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <label for="ft-card-input" class="font-label text-label-sm text-ink-secondary">Enter Your Registered FASTag ID</label>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-autofill-ft" class="hidden text-[11px] font-label text-electric-blue hover:underline">Use My Registered ID</button>
+                <a href="fastag-register.html" class="text-[11px] font-label text-energy-orange hover:underline">Register FASTag →</a>
+              </div>
+            </div>
+            <input id="ft-card-input" type="text" placeholder="AIBFT-2026-XXXXXX" class="w-full rounded-lg border border-navy-border bg-navy-deep px-4 py-2.5 font-mono uppercase text-ink-primary focus:border-electric-blue focus:ring-2 focus:ring-electric-blue/40">
+            <p id="ft-id-feedback" class="hidden font-label text-[12px]"></p>
+          </div>
+
+          <div id="ft-not-reg-banner" class="hidden rounded-xl bg-info-container/70 border border-electric-blue/50 p-4 flex flex-wrap items-center justify-between gap-3">
+            <span class="font-body text-body-md text-ink-primary">No FASTag registered yet. Register to get your unique FASTag ID before paying.</span>
+            <a href="fastag-register.html" class="px-4 py-2 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-[12px] whitespace-nowrap">Register FASTag Now</a>
+          </div>
 
           <dl class="grid grid-cols-2 gap-3 rounded-xl bg-navy-deep p-4 border border-navy-border">
             <div><dt class="text-[11px] text-ink-muted uppercase">Registered Name</dt><dd id="ft-name" class="font-title text-title-md text-ink-primary">—</dd></div>
@@ -69,9 +82,13 @@
             </div>
           </dl>
 
-          <p id="ft-balance-alert" class="hidden rounded-lg bg-error-container border border-error px-4 py-2.5 font-label text-label-sm text-error">
-            AMOUNT NOT AVAILABLE IN YOUR FASTAG
-          </p>
+          <div id="ft-balance-alert" class="hidden rounded-xl bg-error-container border border-error p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-label text-label-sm text-error">AMOUNT NOT AVAILABLE IN YOUR FASTAG</p>
+              <p class="font-body text-[12px] text-ink-secondary mt-0.5">Balance illa — continue panna FASTag recharge pannunga.</p>
+            </div>
+            <a href="fastag-recharge.html" class="px-4 py-2 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-[12px] whitespace-nowrap">Recharge FASTag Now</a>
+          </div>
         </div>
 
         <button id="btn-choose-fastag" type="button" class="w-full py-3.5 rounded-full bg-gradient-to-r from-electric-blue to-cyan-400 text-on-electric-blue font-label text-label-lg hover:opacity-95">
@@ -179,9 +196,59 @@
         renderAll();
       }
 
+      var ftInput = document.getElementById('ft-card-input');
+      var ftFeedback = document.getElementById('ft-id-feedback');
+      var autofillBtn = document.getElementById('btn-autofill-ft');
+
+      function checkFastagInput() {
+        var myReg = user ? AIBunk.getFastagByUser(state, user.id) : null;
+        var val = ftInput.value.trim().toUpperCase();
+        if (!user) {
+          ftFeedback.classList.add('hidden');
+          return { ok: false, reason: 'Please log in first.' };
+        }
+        if (!myReg) {
+          ftFeedback.classList.add('hidden');
+          return { ok: false, reason: 'Register your FASTag first to get your FASTag ID.', needsRegister: true };
+        }
+        if (!val) {
+          ftFeedback.classList.add('hidden');
+          return { ok: false, reason: 'Enter your registered FASTag ID (' + myReg.fastagId + ').' };
+        }
+        var found = AIBunk.getFastagById(state, val);
+        if (!found) {
+          ftFeedback.textContent = 'Invalid or unregistered FASTag ID. Check your ID or register first.';
+          ftFeedback.className = 'font-label text-[12px] text-error';
+          return { ok: false, reason: 'Invalid or unregistered FASTag ID.' };
+        }
+        if (found.userId !== user.id) {
+          ftFeedback.textContent = 'This FASTag ID belongs to another customer account.';
+          ftFeedback.className = 'font-label text-[12px] text-error';
+          return { ok: false, reason: 'This FASTag ID belongs to another customer account.' };
+        }
+        if (found.status !== 'ACTIVE') {
+          ftFeedback.textContent = 'Your FASTag is suspended. Contact Admin.';
+          ftFeedback.className = 'font-label text-[12px] text-error';
+          return { ok: false, reason: 'Your FASTag is suspended.' };
+        }
+        ftFeedback.textContent = '✓ Verified FASTag ID • Vehicle ' + (found.vehicleNumber || '');
+        ftFeedback.className = 'font-label text-[12px] text-neon-green';
+        return { ok: true, reg: found };
+      }
+
+      ftInput.addEventListener('input', checkFastagInput);
+      autofillBtn.addEventListener('click', function () {
+        var myReg = user ? AIBunk.getFastagByUser(state, user.id) : null;
+        if (myReg) {
+          ftInput.value = myReg.fastagId;
+          checkFastagInput();
+        }
+      });
+
       function renderAll() {
         var ft = AIBunk.computeOrderTotals(state, 'FASTag');
         var up = AIBunk.computeOrderTotals(state, 'UPI');
+        var myReg = user ? AIBunk.getFastagByUser(state, user.id) : null;
 
         document.getElementById('pay-order-pill').textContent = ft.bunk && ft.liters > 0
           ? ft.liters.toFixed(2) + ' L ' + ft.fuelLabel + ' • ' + ft.bunk.name
@@ -189,15 +256,18 @@
 
         // FASTag
         document.getElementById('ft-plan-pill').textContent = ft.activeSub ? ft.activeSub.planTitle : 'No Active Plan';
-        document.getElementById('ft-name').textContent = user ? user.fullName : 'Login required';
+        document.getElementById('ft-name').textContent = myReg ? (myReg.ownerName + ' (' + myReg.vehicleNumber + ')') : (user ? 'FASTag Not Registered' : 'Login required');
         document.getElementById('ft-bal').textContent = user ? AIBunk.formatINR(user.fastagBalance) : '₹0.00';
-        if (user) document.getElementById('ft-card-input').value = user.fastagNumber;
+        document.getElementById('ft-not-reg-banner').classList.toggle('hidden', !user || Boolean(myReg));
+        autofillBtn.classList.toggle('hidden', !myReg);
         document.getElementById('ft-orig').textContent = AIBunk.formatINR(ft.originalAmount);
         document.getElementById('ft-disc').textContent = '- ' + AIBunk.formatINR(ft.discountAmount);
         document.getElementById('ft-final').textContent = AIBunk.formatINR(ft.finalAmount);
 
-        var lowBal = user && ft.finalAmount > 0 && user.fastagBalance < ft.finalAmount;
+        var isUnlimited = ft.activeSub && ft.activeSub.unlimited;
+        var lowBal = user && myReg && !isUnlimited && ft.finalAmount > 0 && user.fastagBalance < ft.finalAmount;
         document.getElementById('ft-balance-alert').classList.toggle('hidden', !lowBal);
+        checkFastagInput();
 
         // UPI
         var pct = AIBunk.getUpiDiscountPercent(state);
@@ -251,8 +321,21 @@
           return;
         }
         if (method === 'FASTag') {
-          var card = document.getElementById('ft-card-input').value.trim();
-          if (!card) { AIBunk.showToast('Enter your FASTag number.', 'error'); return; }
+          var check = checkFastagInput();
+          if (!check.ok) {
+            AIBunk.showToast(check.reason, 'error');
+            if (check.needsRegister) {
+              setTimeout(function () { window.location.href = 'fastag-register.html'; }, 900);
+            }
+            return;
+          }
+          var isUnlimited = totals.activeSub && totals.activeSub.unlimited;
+          if (!isUnlimited && curUser.fastagBalance < totals.finalAmount) {
+            document.getElementById('ft-balance-alert').classList.remove('hidden');
+            AIBunk.showToast('AMOUNT NOT AVAILABLE IN YOUR FASTAG — Please recharge first.', 'error');
+            return;
+          }
+          state.order.fastagId = check.reg.fastagId;
         }
         state.order.paymentMethod = method;
         AIBunk.saveState(state);
@@ -265,7 +348,7 @@
       populateLocations();
 
       AIBunk.onCloudSync(function (latest, keys) {
-        if (!keys || keys.indexOf('config') !== -1 || keys.indexOf('users') !== -1 || keys.indexOf('subscriptions') !== -1) {
+        if (!keys || keys.indexOf('config') !== -1 || keys.indexOf('users') !== -1 || keys.indexOf('fastag_registrations') !== -1 || keys.indexOf('subscriptions') !== -1) {
           state = latest;
           user = AIBunk.getCurrentUser(state);
           populateLocations();

@@ -13,7 +13,7 @@
   var SUPABASE_URL = 'https://esvuhqiqlqexppbdsmig.supabase.co';
   var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_PRTMqf_YY47QKMJ7ZNykog_uvNx7BWa';
   var CLOUD_TABLE = 'aibunk_shared_state';
-  var CLOUD_KEYS = ['config', 'users', 'transactions', 'recharges', 'subscriptions', 'dispensing_logs', 'admin_activity_logs'];
+  var CLOUD_KEYS = ['config', 'users', 'transactions', 'recharges', 'subscriptions', 'dispensing_logs', 'admin_activity_logs', 'fastag_registrations'];
   var POLL_INTERVAL_MS = 5000;
   var SUPABASE_JS_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js';
 
@@ -153,7 +153,8 @@
       recharges: [],
       subscriptions: [],
       dispensingLogs: [],
-      adminActivityLogs: []
+      adminActivityLogs: [],
+      fastagRegistrations: []
     };
   }
 
@@ -172,7 +173,8 @@
       recharges: dedupeByKey(Array.isArray(state.recharges) ? state.recharges : [], 'id'),
       subscriptions: Array.isArray(state.subscriptions) ? state.subscriptions : [],
       dispensing_logs: Array.isArray(state.dispensingLogs) ? state.dispensingLogs : [],
-      admin_activity_logs: Array.isArray(state.adminActivityLogs) ? state.adminActivityLogs : []
+      admin_activity_logs: Array.isArray(state.adminActivityLogs) ? state.adminActivityLogs : [],
+      fastag_registrations: dedupeByKey(Array.isArray(state.fastagRegistrations) ? state.fastagRegistrations : [], 'fastagId')
     };
   }
 
@@ -200,6 +202,8 @@
       state.dispensingLogs = payload;
     } else if (key === 'admin_activity_logs' && Array.isArray(payload)) {
       state.adminActivityLogs = payload;
+    } else if (key === 'fastag_registrations' && Array.isArray(payload)) {
+      state.fastagRegistrations = dedupeByKey(payload, 'fastagId');
     }
   }
 
@@ -237,7 +241,8 @@
         recharges: dedupeByKey(Array.isArray(p.recharges) ? p.recharges : [], 'id'),
         subscriptions: Array.isArray(p.subscriptions) ? p.subscriptions : [],
         dispensingLogs: Array.isArray(p.dispensingLogs) ? p.dispensingLogs : [],
-        adminActivityLogs: Array.isArray(p.adminActivityLogs) ? p.adminActivityLogs : []
+        adminActivityLogs: Array.isArray(p.adminActivityLogs) ? p.adminActivityLogs : [],
+        fastagRegistrations: dedupeByKey(Array.isArray(p.fastagRegistrations) ? p.fastagRegistrations : [], 'fastagId')
       });
       if (!lastLocalSnapshots.config) captureLocalSnapshots(merged);
       return merged;
@@ -413,6 +418,8 @@
         // Keep local uncommitted edits intact; for array collections merge unseen remote rows
         if (k === 'users' || k === 'transactions' || k === 'recharges' || k === 'subscriptions') {
           dirtyKeys[k] = mergeArrayItems(dirtyKeys[k], row.payload, 'id');
+        } else if (k === 'fastag_registrations') {
+          dirtyKeys[k] = mergeArrayItems(dirtyKeys[k], row.payload, 'fastagId');
         }
         return;
       }
@@ -639,6 +646,44 @@
       h |= 0;
     }
     return 'fb_' + Math.abs(h).toString(16);
+  }
+
+  function generateFastagId(state) {
+    var s = state || loadState();
+    var used = Object.create(null);
+    (s.fastagRegistrations || []).forEach(function (r) {
+      if (r && r.fastagId) used[String(r.fastagId).toUpperCase()] = true;
+    });
+    (s.users || []).forEach(function (u) {
+      if (u && u.fastagNumber) used[String(u.fastagNumber).toUpperCase()] = true;
+    });
+    var yr = new Date().getFullYear();
+    var candidate, tries = 0;
+    do {
+      candidate = 'AIBFT-' + yr + '-' + Math.floor(100000 + Math.random() * 900000);
+      tries++;
+    } while (used[candidate] && tries < 200);
+    return candidate;
+  }
+
+  function getFastagByUser(state, userId) {
+    var s = state || loadState();
+    var uid = userId || s.currentUserId;
+    if (!uid) return null;
+    return (s.fastagRegistrations || []).find(function (r) { return r && r.userId === uid; }) || null;
+  }
+
+  function getFastagById(state, fastagId) {
+    var s = state || loadState();
+    var norm = String(fastagId || '').trim().toUpperCase();
+    if (!norm) return null;
+    return (s.fastagRegistrations || []).find(function (r) {
+      return r && String(r.fastagId || '').trim().toUpperCase() === norm;
+    }) || null;
+  }
+
+  function isFastagActive(reg) {
+    return Boolean(reg && reg.status === 'ACTIVE');
   }
 
   function getCurrentUser(state) {
@@ -1149,6 +1194,10 @@
     },
     hashPassword: hashPassword,
     getCurrentUser: getCurrentUser,
+    generateFastagId: generateFastagId,
+    getFastagByUser: getFastagByUser,
+    getFastagById: getFastagById,
+    isFastagActive: isFastagActive,
     getActiveSubscription: getActiveSubscription,
     getBunkById: getBunkById,
     getBunksByLocation: getBunksByLocation,
