@@ -1021,10 +1021,10 @@
       { id: 'choose-fuel', href: 'choose-fuel.html', label: 'Choose Fuel' },
       { id: 'fuel-bunks', href: 'fuel-bunks.html', label: 'Fuel Bunks' },
       { id: 'payments', href: 'payment-method.html', label: 'Payments' },
-      { id: 'recharge', href: 'fastag-recharge.html', label: 'FASTag Recharge' },
-      { id: 'offers', href: 'offers-rewards.html', label: 'Offers & Plans' },
-      { id: 'transactions', href: 'transaction-history.html', label: 'Transaction History' },
-      { id: 'profile', href: 'customer-profile.html', label: 'My Profile' }
+      { id: 'recharge', href: 'fastag-recharge.html', label: 'FASTag' },
+      { id: 'offers', href: 'offers-rewards.html', label: 'Offers' },
+      { id: 'transactions', href: 'transaction-history.html', label: 'History' },
+      { id: 'profile', href: 'customer-profile.html', label: 'Profile' }
     ];
 
     var headerEl = document.getElementById('site-header');
@@ -1032,8 +1032,8 @@
 
     var desktopNav = links.map(function (item) {
       var cls = item.id === activePage
-        ? 'px-3 py-1.5 text-coral font-label text-label-sm whitespace-nowrap border-b-2 border-coral'
-        : 'px-3 py-1.5 text-cream/80 hover:text-cream font-label text-label-sm transition-colors whitespace-nowrap border-b-2 border-transparent';
+        ? 'px-2.5 xl:px-3 py-1.5 text-coral font-label text-[13px] whitespace-nowrap border-b-2 border-coral'
+        : 'px-2.5 xl:px-3 py-1.5 text-cream/80 hover:text-cream font-label text-[13px] transition-colors whitespace-nowrap border-b-2 border-transparent';
       return '<a href="' + item.href + '" class="' + cls + '">' + item.label + '</a>';
     }).join('');
 

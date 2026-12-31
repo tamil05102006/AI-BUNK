@@ -16,6 +16,7 @@
 }
 
 body {
+  overflow-x: hidden;
   background-color: #0D1914;
   background-image:
     radial-gradient(ellipse 68% 58% at 78% 42%, rgba(45, 73, 59, 0.72), transparent 68%),
