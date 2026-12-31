@@ -15,58 +15,66 @@
 <body class="min-h-screen font-body antialiased flex flex-col">
   <header id="site-header"></header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-10 flex flex-col gap-10 animate-surface-enter">
-    <!-- Full-Screen Boxless Luxury Hero with Frameless Floating 3D Dispenser -->
-    <section class="py-4 lg:py-8">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-6 flex flex-col items-start gap-5">
-          <div class="inline-flex items-center gap-2 text-coral font-label text-label-sm uppercase tracking-[0.22em]">
-            <span class="w-1.5 h-1.5 rounded-full bg-neon-green" aria-hidden="true"></span>
-            <span id="hero-auth-badge">Smart Digital Fuel Management System</span>
-          </div>
+  <!-- Full-Bleed Top Video Hero Background (Sports Car at Petrol Station) -->
+  <section class="hero-video-section">
+    <video id="hero-bg-video" autoplay muted loop playsinline preload="auto" poster="assets/images/hero_fuel_station.jpg" class="hero-video-bg" aria-hidden="true">
+      <source src="assets/video/hero-sports-car.mp4" type="video/mp4">
+    </video>
+    <div class="hero-video-scrim" aria-hidden="true"></div>
 
-          <h1 class="font-headline text-[58px] sm:text-[78px] leading-[0.95] font-bold brand-gradient-text tracking-tight">
-            AI BUNK
-          </h1>
-          <p class="font-label text-label-lg sm:text-[18px] text-cream tracking-[0.14em] uppercase">
-            FUEL SMARTER. PAY FASTER. DRIVE FURTHER.
-          </p>
-          <p class="font-body text-body-lg text-cream-muted max-w-lg">
-            Instant fuel calculations, live station rates across Anthiyur, Bhavani &amp; Erode, and seamless verified FASTag &amp; UPI payments.
-          </p>
-
-          <div class="flex flex-wrap items-center gap-3 pt-2">
-            <a href="choose-fuel.html" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-coral text-forest-deep font-label text-label-lg shadow-lg hover:opacity-90 transition-opacity">
-              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_gas_station</span>
-              <span>Choose Fuel</span>
-            </a>
-            <a href="fuel-bunks.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-forest-green/55 border border-cream/20 text-cream hover:border-coral font-label text-label-lg backdrop-blur-md transition-colors">
-              <span class="material-symbols-outlined text-title-lg text-coral" aria-hidden="true">location_on</span>
-              <span>Find Fuel Bunks</span>
-            </a>
-            <a id="hero-login-cta" href="customer-profile.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-cream/30 text-cream hover:border-coral hover:text-coral font-label text-label-lg transition-colors">
-              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
-              <span>My Profile</span>
-            </a>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-6 pt-3 border-t border-cream/12 w-full max-w-lg text-[13px]">
-            <div>
-              <span class="text-cream-muted block text-[11px] uppercase tracking-wider">Selected Bunk</span>
-              <span id="hero-bunk-name" class="font-title text-cream">—</span>
-            </div>
-            <div>
-              <span class="text-cream-muted block text-[11px] uppercase tracking-wider">Petrol</span>
-              <span id="hero-bunk-rate" class="font-mono text-coral tabular-nums">—</span>
-            </div>
-          </div>
+    <div class="relative z-10 max-w-7xl w-full mx-auto px-6 py-10">
+      <div class="max-w-2xl flex flex-col items-start gap-5 animate-surface-enter">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/45 border border-white/20 backdrop-blur-md text-coral font-label text-[11px] uppercase tracking-[0.22em]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true"></span>
+          <span id="hero-auth-badge" class="text-white/95">Smart Digital Fuel Management System</span>
         </div>
 
-        <div class="lg:col-span-6 relative">
-          <div id="hero-3d-pump" class="stage-3d w-full h-[340px] sm:h-[400px] lg:h-[460px]"></div>
+        <h1 class="font-headline text-[62px] sm:text-[86px] leading-[0.94] font-bold hero-cinema-title tracking-tight">
+          AI BUNK
+        </h1>
+        <p class="font-label text-[15px] sm:text-[19px] text-white font-semibold tracking-[0.16em] uppercase hero-cinema-text">
+          FUEL SMARTER. <span class="text-[#FF8C5A]">PAY FASTER.</span> DRIVE FURTHER.
+        </p>
+        <p class="font-body text-body-lg text-white/85 max-w-xl hero-cinema-text">
+          Instant fuel calculations, live station rates across Anthiyur, Bhavani &amp; Erode, and seamless verified FASTag &amp; UPI payments.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3.5 pt-2">
+          <a href="choose-fuel.html" class="btn-fx inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#FF9B6B] text-[#0A1410] font-label text-label-lg shadow-2xl">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_gas_station</span>
+            <span>Choose Fuel</span>
+          </a>
+          <a href="fuel-bunks.html" class="btn-fx inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-black/45 border border-white/30 text-white hover:border-[#FF8C5A] font-label text-label-lg backdrop-blur-md">
+            <span class="material-symbols-outlined text-title-lg text-[#FF8C5A]" aria-hidden="true">location_on</span>
+            <span>Find Fuel Bunks</span>
+          </a>
+          <a id="hero-login-cta" href="customer-profile.html" class="btn-fx inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/10 border border-white/25 text-white hover:border-white font-label text-label-lg backdrop-blur-md">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+            <span>My Profile</span>
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-8 pt-4 border-t border-white/20 w-full max-w-md hero-cinema-text">
+          <div>
+            <span class="text-white/65 block text-[11px] uppercase tracking-wider">Selected Bunk</span>
+            <span id="hero-bunk-name" class="font-title text-white font-semibold">—</span>
+          </div>
+          <div>
+            <span class="text-white/65 block text-[11px] uppercase tracking-wider">Petrol Rate</span>
+            <span id="hero-bunk-rate" class="font-mono text-[#FF9E78] font-bold tabular-nums">—</span>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
+
+    <!-- Subtle Video Play/Pause Control -->
+    <button id="hero-video-toggle" type="button" aria-label="Pause background video" title="Play / Pause video" class="absolute bottom-5 right-6 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/45 border border-white/20 text-white/85 hover:text-white backdrop-blur-md font-label text-[11px]">
+      <span id="hero-video-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">pause</span>
+      <span id="hero-video-lbl" class="hidden sm:inline">Pause</span>
+    </button>
+  </section>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-10 flex flex-col gap-10 animate-surface-enter">
 
     <!-- Quick Stats Row -->
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -160,7 +168,26 @@
       AIBunk.initHeader('home');
       AIBunk.initFooter();
       AIBunk.applySyncedLogos();
-      var heroPump3D = window.AIBunk3D ? window.AIBunk3D.initHeroPump('hero-3d-pump', {}) : null;
+
+      var bgVid = document.getElementById('hero-bg-video');
+      var vBtn = document.getElementById('hero-video-toggle');
+      var vIcon = document.getElementById('hero-video-icon');
+      var vLbl = document.getElementById('hero-video-lbl');
+      if (bgVid && vBtn) {
+        vBtn.addEventListener('click', function () {
+          if (bgVid.paused) {
+            bgVid.play().catch(function () {});
+            vIcon.textContent = 'pause';
+            vLbl.textContent = 'Pause';
+            vBtn.setAttribute('aria-label', 'Pause background video');
+          } else {
+            bgVid.pause();
+            vIcon.textContent = 'play_arrow';
+            vLbl.textContent = 'Play';
+            vBtn.setAttribute('aria-label', 'Play background video');
+          }
+        });
+      }
 
       function renderHome() {
         var state = AIBunk.loadState();
@@ -191,9 +218,6 @@
         if (totals.bunk) {
           document.getElementById('hero-bunk-name').textContent = totals.bunk.name + ' (' + totals.bunk.location + ')';
           document.getElementById('hero-bunk-rate').textContent = AIBunk.formatINR(totals.bunk.petrolPrice) + '/L';
-          if (heroPump3D && heroPump3D.updateState) {
-            heroPump3D.updateState({ bunkName: totals.bunk.name, petrol: totals.bunk.petrolPrice, diesel: totals.bunk.dieselPrice });
-          }
         } else {
           document.getElementById('hero-bunk-name').textContent = '—';
           document.getElementById('hero-bunk-rate').textContent = '—';

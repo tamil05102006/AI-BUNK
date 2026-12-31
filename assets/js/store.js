@@ -1227,6 +1227,30 @@
     downloadReceiptText: downloadReceiptText
   };
 
-  /* Immediately start live cross-network sync on every page load */
+  /* Global tactile cursor-click ripple animation for ALL buttons & pill links */
+  function initButtonRipples() {
+    if (window._aiBunkRippleBound) return;
+    window._aiBunkRippleBound = true;
+    document.addEventListener('pointerdown', function (ev) {
+      var target = ev.target.closest('button, a.rounded-full, .btn-fx');
+      if (!target || target.disabled) return;
+      var rect = target.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var size = Math.max(rect.width, rect.height) * 0.9;
+      var wave = document.createElement('span');
+      wave.className = 'btn-ripple-wave';
+      wave.style.width = size + 'px';
+      wave.style.height = size + 'px';
+      wave.style.left = (ev.clientX - rect.left) + 'px';
+      wave.style.top = (ev.clientY - rect.top) + 'px';
+      target.appendChild(wave);
+      window.setTimeout(function () {
+        if (wave.parentNode) wave.parentNode.removeChild(wave);
+      }, 560);
+    }, { passive: true });
+  }
+
+  /* Immediately start live cross-network sync & interactive button animations */
+  initButtonRipples();
   startCloudSync();
 })(window);

@@ -251,6 +251,132 @@ body.page-leaving-glow   main { animation: txOutGlow 190ms ease-in forwards; }
 .animate-ring-spin { animation: ringSpin 14s linear infinite; }
 .animate-pump-glow { animation: fuelWave 2s ease-in-out infinite; }
 
+/* ================= FULL-BLEED TOP HERO VIDEO (HOME PAGE) ================= */
+.hero-video-section {
+  position: relative;
+  width: 100%;
+  min-height: 76vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #080F0C;
+  margin-top: -68px; /* Tuck seamlessly beneath floating translucent header */
+  padding-top: 92px;
+  padding-bottom: 64px;
+}
+
+.hero-video-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  filter: saturate(1.08) contrast(1.06) brightness(0.86);
+  transform: scale(1.015);
+}
+
+.hero-video-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(6, 12, 10, 0.90) 0%, rgba(8, 16, 13, 0.68) 44%, rgba(8, 16, 13, 0.22) 78%, rgba(6, 12, 10, 0.45) 100%),
+    linear-gradient(180deg, rgba(6, 12, 10, 0.58) 0%, rgba(6, 12, 10, 0.08) 28%, rgba(6, 12, 10, 0.14) 72%, #0D1914 100%);
+}
+
+.hero-cinema-title {
+  background: linear-gradient(95deg, #FFFFFF 0%, #F3EADB 42%, #FF9666 78%, #FF6B35 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 26px rgba(0, 0, 0, 0.55));
+}
+
+.hero-cinema-text {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+}
+
+/* ================= GLOBAL BUTTON HOVER & CLICK ANIMATIONS ================= */
+button,
+a.rounded-full,
+.btn-fx {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+  transition:
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease-out,
+    border-color 200ms ease-out,
+    background-color 200ms ease-out,
+    filter 180ms ease-out !important;
+  will-change: transform;
+}
+
+/* Keep header dropdown/menu icon clean without clipping */
+#site-header button#mobile-menu-btn,
+#app-bottom-nav a {
+  overflow: visible;
+}
+
+/* Diagonal cursor hover sheen sweep */
+button::after,
+a.rounded-full::after,
+.btn-fx::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -115%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+  transform: skewX(-22deg);
+  pointer-events: none;
+  transition: left 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:hover::after,
+a.rounded-full:hover::after,
+.btn-fx:hover::after {
+  left: 145%;
+}
+
+button:hover:not(:disabled),
+a.rounded-full:hover,
+.btn-fx:hover {
+  transform: translateY(-2px) scale(1.025);
+  box-shadow: 0 12px 28px -10px rgba(255, 127, 80, 0.45), 0 0 0 1px rgba(255, 176, 143, 0.28);
+}
+
+button:active:not(:disabled),
+a.rounded-full:active,
+.btn-fx:active {
+  transform: translateY(1px) scale(0.95);
+  filter: brightness(1.1);
+}
+
+/* Dynamic expanding click ripple wave */
+@keyframes btnRippleBurst {
+  0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.72; }
+  100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+}
+
+.btn-ripple-wave {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.75) 0%, rgba(255, 127, 80, 0.45) 55%, transparent 100%);
+  animation: btnRippleBurst 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  z-index: 10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button::after, a.rounded-full::after, .btn-fx::after, .btn-ripple-wave { display: none !important; }
+  button:hover:not(:disabled), a.rounded-full:hover, .btn-fx:hover { transform: none !important; }
+}
+
 /* Subtle Toast */
 #ai-bunk-toast {
   position: fixed;
