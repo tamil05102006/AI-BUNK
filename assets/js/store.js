@@ -905,11 +905,11 @@
   function defaultLogoSvg(sizeClass) {
     return '<svg class="' + (sizeClass || 'w-10 h-10') + ' shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
       '<defs><linearGradient id="aiBunkSyncGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">' +
-        '<stop offset="0%" stop-color="#FDFBF7"/><stop offset="52%" stop-color="#E0A98F"/><stop offset="100%" stop-color="#C87D55"/></linearGradient></defs>' +
-      '<path d="M32 6C32 6 13 27 13 40C13 50.4934 21.5066 59 32 59C42.4934 59 51 50.4934 51 40C51 27 32 6 32 6Z" stroke="url(#aiBunkSyncGrad)" stroke-width="3.2" fill="#1C0B14"/>' +
-      '<rect x="24" y="31" width="16" height="16" rx="4" stroke="#E0A98F" stroke-width="2.2"/>' +
-      '<circle cx="32" cy="39" r="3.2" fill="#FDFBF7"/>' +
-      '<path d="M43 18L49 13L53 17" stroke="#C87D55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<stop offset="0%" stop-color="#F3EADB"/><stop offset="52%" stop-color="#FFB08F"/><stop offset="100%" stop-color="#FF7F50"/></linearGradient></defs>' +
+      '<path d="M32 6C32 6 13 27 13 40C13 50.4934 21.5066 59 32 59C42.4934 59 51 50.4934 51 40C51 27 32 6 32 6Z" stroke="url(#aiBunkSyncGrad)" stroke-width="3.2" fill="#0F1C17"/>' +
+      '<rect x="24" y="31" width="16" height="16" rx="4" stroke="#FF7F50" stroke-width="2.2"/>' +
+      '<circle cx="32" cy="39" r="3.2" fill="#F3EADB"/>' +
+      '<path d="M43 18L49 13L53 17" stroke="#FF7F50" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
     '</svg>';
   }
 
@@ -1032,8 +1032,8 @@
 
     var desktopNav = links.map(function (item) {
       var cls = item.id === activePage
-        ? 'px-3 py-1.5 rounded-full bg-gradient-to-r from-rose-gold to-soft-copper text-velvet-wine font-label text-label-sm whitespace-nowrap shadow-md'
-        : 'px-3 py-1.5 rounded-full text-blush-pearl/90 hover:text-warm-cream hover:bg-velvet-plum font-label text-label-sm transition-colors whitespace-nowrap';
+        ? 'px-3 py-1.5 text-coral font-label text-label-sm whitespace-nowrap border-b-2 border-coral'
+        : 'px-3 py-1.5 text-cream/80 hover:text-cream font-label text-label-sm transition-colors whitespace-nowrap border-b-2 border-transparent';
       return '<a href="' + item.href + '" class="' + cls + '">' + item.label + '</a>';
     }).join('');
 
@@ -1047,12 +1047,12 @@
       : '<a href="login.html" class="px-3 py-1.5 rounded-full border border-rose-gold text-rose-gold font-label text-label-sm">Login</a>');
 
     var authBtn = user
-      ? '<a href="customer-profile.html" id="header-user-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-velvet-plum border border-rose-gold/50 text-warm-cream font-label text-label-sm whitespace-nowrap hover:border-rose-gold">' +
-          '<span class="w-2 h-2 rounded-full bg-rose-gold" aria-hidden="true"></span>' +
+      ? '<a href="customer-profile.html" id="header-user-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-forest-green/70 border border-cream/25 text-cream font-label text-label-sm whitespace-nowrap hover:border-coral">' +
+          '<span class="w-2 h-2 rounded-full bg-neon-green" aria-hidden="true"></span>' +
           '<span>' + escapeHtml(user.fullName.split(' ')[0]) + '</span></a>'
-      : '<a href="login.html" id="header-user-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-rose-gold to-soft-copper text-velvet-wine font-label text-label-sm whitespace-nowrap hover:opacity-90">Login</a>';
+      : '<a href="login.html" id="header-user-pill" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-coral text-forest-deep font-label text-label-sm whitespace-nowrap hover:opacity-90">Login</a>';
 
-    headerEl.className = 'sticky top-0 z-40 bg-velvet-wine/95 backdrop-blur-xl border-b border-rose-gold/25 no-print';
+    headerEl.className = 'sticky top-0 z-40 no-print';
     headerEl.innerHTML =
       '<div class="max-w-[1400px] mx-auto px-4 lg:px-6 py-3 flex items-center justify-between gap-2.5">' +
         '<a href="home.html" class="flex items-center gap-2.5 shrink-0">' +
@@ -1111,7 +1111,7 @@
   function initFooter() {
     var footerEl = document.getElementById('site-footer');
     if (!footerEl) return;
-    footerEl.className = 'site-footer mt-14 border-t border-rose-gold/25 bg-velvet-wine text-blush-pearl no-print';
+    footerEl.className = 'site-footer mt-16 text-cream/80 no-print';
     footerEl.innerHTML =
       '<div class="max-w-7xl mx-auto px-6 py-7 flex flex-col md:flex-row items-center justify-between gap-4">' +
         '<div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-center md:text-left">' +

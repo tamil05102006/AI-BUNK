@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-bunk-pwa-v5';
+const CACHE_NAME = 'ai-bunk-pwa-v6';
 const CORE_ASSETS = [
   'index.html',
   'home.html',

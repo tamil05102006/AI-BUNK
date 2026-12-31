@@ -117,10 +117,11 @@
 
   function buildFuelPumpGroup(THREE, screenTexObj) {
     var pump = new THREE.Group();
-    var bodyMat = new THREE.MeshStandardMaterial({ color: 0x0e1a36, metalness: 0.72, roughness: 0.25 });
-    var trimMat = new THREE.MeshStandardMaterial({ color: 0xe0a98f, metalness: 0.85, roughness: 0.2 });
-    var neonBlue = new THREE.MeshBasicMaterial({ color: 0x00d4ff });
-    var neonGreen = new THREE.MeshBasicMaterial({ color: 0x00ff88 });
+    // Subtle Coral + Cream luxury studio lighting
+    var bodyMat = new THREE.MeshStandardMaterial({ color: 0x182620, metalness: 0.78, roughness: 0.24 });
+    var trimMat = new THREE.MeshStandardMaterial({ color: 0xf3eadb, metalness: 0.88, roughness: 0.18 });
+    var neonBlue = new THREE.MeshBasicMaterial({ color: 0xff7f50 });
+    var neonGreen = new THREE.MeshBasicMaterial({ color: 0xffb08f });
 
     // Base plinth
     var base = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.22, 1.35), new THREE.MeshStandardMaterial({ color: 0x080f22, metalness: 0.6, roughness: 0.35 }));
@@ -277,18 +278,18 @@
       var camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
       camera.position.set(0, 0.4, (opts && opts.cameraZ) || 6.2);
 
-      // Balanced studio neon lighting
-      scene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
-      var key = new THREE.DirectionalLight(0xffffff, 1.35);
+      // Balanced Forest Green / Cream / Coral studio lighting
+      scene.add(new THREE.AmbientLight(0xf3eadb, 0.78));
+      var key = new THREE.DirectionalLight(0xfff5e8, 1.45);
       key.position.set(5, 6, 6);
       scene.add(key);
-      var rimA = new THREE.PointLight(0x00d4ff, 2.2, 22);
+      var rimA = new THREE.PointLight(0xff7f50, 2.5, 22);
       rimA.position.set(-4.5, 2.5, 3);
       scene.add(rimA);
-      var rimB = new THREE.PointLight(0x00ff88, 1.8, 22);
+      var rimB = new THREE.PointLight(0x5de0c5, 1.3, 22);
       rimB.position.set(4.5, -1.5, 3.5);
       scene.add(rimB);
-      var warm = new THREE.PointLight(0xe0a98f, 1.4, 20);
+      var warm = new THREE.PointLight(0xf3eadb, 1.6, 20);
       warm.position.set(0, 4, -3);
       scene.add(warm);
 
@@ -474,49 +475,46 @@
     var screenTex = null;
     function drawScreen(ctx, w, h, t) {
       var showPetrol = Math.floor((t || 0) / 2.8) % 2 === 0;
-      ctx.fillStyle = '#041225';
+      ctx.fillStyle = '#0e1915';
       ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = showPetrol ? '#00d4ff' : '#ffc107';
+      ctx.strokeStyle = showPetrol ? '#ff7f50' : '#f3eadb';
       ctx.lineWidth = 4;
       ctx.strokeRect(8, 8, w - 16, h - 16);
-      ctx.fillStyle = '#e0a98f';
-      ctx.font = 'bold 18px sans-serif';
+      ctx.fillStyle = '#c7beb0';
+      ctx.font = 'bold 17px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(String(data.bunkName || 'AI BUNK').slice(0, 18).toUpperCase(), w / 2, 42);
-      ctx.fillStyle = showPetrol ? '#00d4ff' : '#ffd54f';
+      ctx.fillText(String(data.bunkName || 'AI BUNK').slice(0, 18).toUpperCase(), w / 2, 44);
+      ctx.fillStyle = showPetrol ? '#ff9e78' : '#f3eadb';
       ctx.font = 'bold 28px monospace';
-      ctx.fillText(showPetrol ? 'PETROL' : 'DIESEL', w / 2, 86);
-      ctx.fillStyle = '#00ff88';
+      ctx.fillText(showPetrol ? 'PETROL' : 'DIESEL', w / 2, 88);
+      ctx.fillStyle = '#f3eadb';
       ctx.font = 'bold 34px monospace';
       var val = showPetrol ? Number(data.petrol || 0).toFixed(2) : Number(data.diesel || 0).toFixed(2);
-      ctx.fillText('₹' + val + '/L', w / 2, 134);
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '13px monospace';
-      ctx.fillText('LIVE CLOUD SYNCED', w / 2, 162);
+      ctx.fillText('₹' + val + '/L', w / 2, 136);
     }
 
-    return mountScene(container, { cameraZ: 5.8, label: '3D Fuel Pump' }, function (THREE, scene, camera) {
+    return mountScene(container, { cameraZ: 5.5, label: '3D Fuel Pump' }, function (THREE, scene, camera) {
       screenTex = createTextTexture(280, 188, function (ctx, w, h) { drawScreen(ctx, w, h, 0); });
       var pump = buildFuelPumpGroup(THREE, screenTex);
-      pump.scale.setScalar(0.95);
+      pump.scale.setScalar(1.06);
       scene.add(pump);
 
       var ring = new THREE.Mesh(
-        new THREE.TorusGeometry(2.0, 0.025, 12, 80),
-        new THREE.MeshBasicMaterial({ color: 0x00d4ff, transparent: true, opacity: 0.45 })
+        new THREE.TorusGeometry(2.05, 0.02, 12, 80),
+        new THREE.MeshBasicMaterial({ color: 0xff7f50, transparent: true, opacity: 0.35 })
       );
       ring.rotation.x = Math.PI / 2;
-      ring.position.y = -1.62;
+      ring.position.y = -1.78;
       scene.add(ring);
 
-      var particles = createParticleField(THREE, isMobile() ? 110 : 220, { x: 8, y: 6, z: 6 }, 0x00d4ff, 0.055);
+      var particles = createParticleField(THREE, isMobile() ? 90 : 180, { x: 8, y: 6, z: 6 }, 0xffb08f, 0.05);
       scene.add(particles);
 
       // Rising fuel droplets in background
       var drops = [];
       var dGeo = buildFuelDropGeometry(THREE, 0.14);
       for (var i = 0; i < 8; i++) {
-        var dm = new THREE.Mesh(dGeo, new THREE.MeshPhysicalMaterial({ color: i % 2 ? 0x00ff88 : 0x00d4ff, roughness: 0.1, transparent: true, opacity: 0.65 }));
+        var dm = new THREE.Mesh(dGeo, new THREE.MeshPhysicalMaterial({ color: i % 2 ? 0xff7f50 : 0xf3eadb, roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.72 }));
         dm.position.set((Math.random() - 0.5) * 6.5, (Math.random() - 0.5) * 4, -1.6 - Math.random() * 2.5);
         dm.userData.spd = 0.35 + Math.random() * 0.4;
         drops.push(dm);
@@ -558,9 +556,9 @@
   /* ================== 3. CHOOSE FUEL — 3D Petrol / Diesel Glass Container ================== */
   function initFuelContainer(container, fuelType) {
     var isDiesel = fuelType === 'diesel';
-    var liquidColor = isDiesel ? 0xffb300 : 0x00d4ff;
-    var emissiveColor = isDiesel ? 0x9c5500 : 0x007b55;
-    var rimColor = isDiesel ? 0xffd54f : 0x00ff88;
+    var liquidColor = isDiesel ? 0xff9f5a : 0x5de0c5;
+    var emissiveColor = isDiesel ? 0x994218 : 0x195e50;
+    var rimColor = isDiesel ? 0xffb878 : 0x9df5e2;
 
     return mountScene(container, { cameraZ: 4.5, label: isDiesel ? 'DIESEL 3D' : 'PETROL 3D' }, function (THREE, scene, camera, ptr) {
       var group = new THREE.Group();
@@ -670,20 +668,20 @@
 
   /* ================== 4. CALCULATOR — Floating 3D Energy Ring ================== */
   function initCalcRing(container) {
-    var fuelColor = 0x00d4ff;
-    var fuelAccent = 0x00ff88;
+    var fuelColor = 0xff7f50;
+    var fuelAccent = 0xf3eadb;
     var intensity = 1;
-    return mountScene(container, { cameraZ: 4.9, label: 'Energy Ring' }, function (THREE, scene, camera) {
+    return mountScene(container, { cameraZ: 4.5, label: 'Energy Ring' }, function (THREE, scene, camera) {
       var ringA = new THREE.Mesh(
-        new THREE.TorusGeometry(1.55, 0.08, 20, 80),
-        new THREE.MeshStandardMaterial({ color: fuelColor, emissive: fuelColor, emissiveIntensity: 0.7, metalness: 0.5, roughness: 0.18 })
+        new THREE.TorusGeometry(1.55, 0.075, 22, 88),
+        new THREE.MeshStandardMaterial({ color: fuelColor, emissive: fuelColor, emissiveIntensity: 0.65, metalness: 0.72, roughness: 0.18 })
       );
       var ringB = new THREE.Mesh(
-        new THREE.TorusGeometry(1.22, 0.04, 14, 70),
-        new THREE.MeshBasicMaterial({ color: fuelAccent, transparent: true, opacity: 0.8 })
+        new THREE.TorusGeometry(1.24, 0.032, 14, 72),
+        new THREE.MeshBasicMaterial({ color: fuelAccent, transparent: true, opacity: 0.85 })
       );
       ringB.rotation.x = Math.PI / 3;
-      var particles = createParticleField(THREE, isMobile() ? 80 : 160, { x: 5.5, y: 4, z: 4 }, fuelAccent, 0.055);
+      var particles = createParticleField(THREE, isMobile() ? 70 : 140, { x: 5.5, y: 4, z: 4 }, fuelAccent, 0.052);
       scene.add(ringA);
       scene.add(ringB);
       scene.add(particles);
@@ -691,8 +689,8 @@
       return {
         updateState: function (opts) {
           var isD = opts && opts.fuelType === 'diesel';
-          fuelColor = isD ? 0xffa000 : 0x00d4ff;
-          fuelAccent = isD ? 0xffe082 : 0x00ff88;
+          fuelColor = isD ? 0xff9f5a : 0xff7f50;
+          fuelAccent = isD ? 0xf3eadb : 0x5de0c5;
           intensity = Math.min(3, 1 + (Number(opts && opts.liters) || 0) / 25);
           ringA.material.color.setHex(fuelColor);
           ringA.material.emissive.setHex(fuelColor);
@@ -1487,7 +1485,7 @@
       if (href.indexOf('payment') !== -1) leaveCls = 'page-leaving-rotate';
       else if (href.indexOf('fuel-filling') !== -1 || href.indexOf('digital-bill') !== -1) leaveCls = 'page-leaving-glow';
       document.body.classList.add(leaveCls);
-      window.setTimeout(function () { window.location.href = href; }, 220);
+      window.setTimeout(function () { window.location.href = href; }, 190);
     });
   }
 

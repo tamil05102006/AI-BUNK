@@ -16,60 +16,54 @@
   <header id="site-header"></header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-10 flex flex-col gap-10 animate-surface-enter">
-    <!-- Centered Futuristic AI BUNK Hero -->
-    <section class="glass-card rounded-2xl p-8 lg:p-10 border-electric-blue/35 relative overflow-hidden">
+    <!-- Full-Screen Boxless Luxury Hero with Frameless Floating 3D Dispenser -->
+    <section class="py-4 lg:py-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-7 flex flex-col items-start gap-5">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-info-container border border-electric-blue/40 text-electric-blue font-label text-label-sm uppercase">
-            <span class="w-2 h-2 rounded-full bg-neon-green" aria-hidden="true"></span>
-            <span id="hero-auth-badge">Welcome to Fuel Future</span>
+        <div class="lg:col-span-6 flex flex-col items-start gap-5">
+          <div class="inline-flex items-center gap-2 text-coral font-label text-label-sm uppercase tracking-[0.22em]">
+            <span class="w-1.5 h-1.5 rounded-full bg-neon-green" aria-hidden="true"></span>
+            <span id="hero-auth-badge">Smart Digital Fuel Management System</span>
           </div>
 
-          <h1 class="font-headline text-[44px] sm:text-[56px] leading-[1.05] font-bold brand-gradient-text">
+          <h1 class="font-headline text-[58px] sm:text-[78px] leading-[0.95] font-bold brand-gradient-text tracking-tight">
             AI BUNK
           </h1>
-          <p class="font-headline text-headline-md text-ink-primary">
-            Smart Digital Fuel Management System
+          <p class="font-label text-label-lg sm:text-[18px] text-cream tracking-[0.14em] uppercase">
+            FUEL SMARTER. PAY FASTER. DRIVE FURTHER.
           </p>
-          <p class="font-body text-body-lg text-ink-secondary max-w-xl">
-            Calculate fuel prices instantly, discover bunks across Anthiyur, Bhavani &amp; Erode, pay via verified FASTag or UPI QR, and download instant PDF receipts.
+          <p class="font-body text-body-lg text-cream-muted max-w-lg">
+            Instant fuel calculations, live station rates across Anthiyur, Bhavani &amp; Erode, and seamless verified FASTag &amp; UPI payments.
           </p>
 
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <a href="choose-fuel.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-lg neon-glow-blue hover:opacity-95 transition-opacity">
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="choose-fuel.html" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-coral text-forest-deep font-label text-label-lg shadow-lg hover:opacity-90 transition-opacity">
               <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_gas_station</span>
               <span>Choose Fuel</span>
             </a>
-            <a href="fuel-bunks.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-navy-elevated border border-navy-border text-ink-primary hover:border-solar-yellow font-label text-label-lg transition-colors">
-              <span class="material-symbols-outlined text-title-lg text-solar-yellow" aria-hidden="true">location_on</span>
+            <a href="fuel-bunks.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-forest-green/55 border border-cream/20 text-cream hover:border-coral font-label text-label-lg backdrop-blur-md transition-colors">
+              <span class="material-symbols-outlined text-title-lg text-coral" aria-hidden="true">location_on</span>
               <span>Find Fuel Bunks</span>
             </a>
-            <a id="hero-login-cta" href="login.html" class="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-energy-orange/60 text-energy-orange hover:bg-energy-orange/15 font-label text-label-lg transition-colors">
+            <a id="hero-login-cta" href="customer-profile.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-cream/30 text-cream hover:border-coral hover:text-coral font-label text-label-lg transition-colors">
               <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
-              <span>Customer Login</span>
+              <span>My Profile</span>
             </a>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-6 pt-3 border-t border-cream/12 w-full max-w-lg text-[13px]">
+            <div>
+              <span class="text-cream-muted block text-[11px] uppercase tracking-wider">Selected Bunk</span>
+              <span id="hero-bunk-name" class="font-title text-cream">—</span>
+            </div>
+            <div>
+              <span class="text-cream-muted block text-[11px] uppercase tracking-wider">Petrol</span>
+              <span id="hero-bunk-rate" class="font-mono text-coral tabular-nums">—</span>
+            </div>
           </div>
         </div>
 
-        <div class="lg:col-span-5">
-          <div id="hero-3d-pump" class="stage-3d relative w-full h-72 lg:h-80 shadow-2xl">
-            <div class="stage-3d-hud">
-              <div class="flex items-center justify-between gap-2">
-                <span class="stage-3d-pill"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live 3D Dispenser</span>
-                <span class="stage-3d-pill">Move Mouse</span>
-              </div>
-              <div class="bg-[#050C1F]/80 backdrop-blur-md border border-cyan-400/35 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2">
-                <div>
-                  <span class="font-label text-[10px] text-rose-gold uppercase block">Selected Bunk</span>
-                  <span id="hero-bunk-name" class="font-title text-title-md text-warm-cream">—</span>
-                </div>
-                <div class="text-right">
-                  <span class="font-label text-[10px] text-cyan-200/80 block">Petrol (Sample)</span>
-                  <span id="hero-bunk-rate" class="font-mono text-mono-md text-emerald-300 tabular-nums">—</span>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div class="lg:col-span-6 relative">
+          <div id="hero-3d-pump" class="stage-3d w-full h-[340px] sm:h-[400px] lg:h-[460px]"></div>
         </div>
       </div>
     </section>
