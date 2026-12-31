@@ -33,11 +33,13 @@
     </div>
 
     <section id="dispense-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
-      <div class="lg:col-span-5 glass-card rounded-2xl p-8 flex flex-col items-center text-center gap-5 border-neon-green/35">
-        <div class="w-40 h-40 rounded-full bg-navy-deep border-2 border-neon-green/60 neon-glow-green flex items-center justify-center animate-pump-glow">
-          <span class="material-symbols-outlined text-[72px] text-neon-green" aria-hidden="true">local_gas_station</span>
+      <div class="lg:col-span-5 glass-card rounded-2xl p-6 flex flex-col items-center text-center gap-4 border-neon-green/35">
+        <div id="dispense-3d-stage" class="stage-3d stage-3d-emerald w-full h-64">
+          <div class="stage-3d-hud">
+            <span class="stage-3d-pill" style="color:#00ff88;border-color:rgba(0,255,136,0.45);">3D Live Dispenser Flow</span>
+          </div>
         </div>
-        <p id="d-pct" class="font-mono text-[48px] font-bold text-neon-green tabular-nums">0%</p>
+        <p id="d-pct" class="font-mono text-[44px] font-bold text-neon-green tabular-nums leading-none">0%</p>
         <div class="w-full h-3 rounded-full bg-navy-deep overflow-hidden border border-navy-border">
           <div id="d-bar" class="h-full rounded-full bg-gradient-to-r from-electric-blue via-neon-green to-solar-yellow transition-all duration-100" style="width:0%"></div>
         </div>
@@ -87,11 +89,13 @@
   <footer id="site-footer"></footer>
 
   <script src="assets/js/store.js"></script>
+  <script src="assets/js/three-scenes.js"></script>
   <script>
     (function () {
       AIBunk.initHeader('payments');
       AIBunk.initFooter();
       AIBunk.applySyncedLogos();
+      var disp3D = null;
 
       function initDispensing() {
         var state = AIBunk.loadState();
@@ -121,6 +125,9 @@
       document.getElementById('d-fuel').textContent = tx.fuelType.toUpperCase();
       document.getElementById('d-paid').textContent = AIBunk.formatINR(tx.amountPaid);
       document.getElementById('btn-bill').href = 'digital-bill.html?tx=' + encodeURIComponent(tx.id);
+      if (window.AIBunk3D) {
+        disp3D = window.AIBunk3D.initDispensing3d('dispense-3d-stage', { fuelType: tx.fuelType.toLowerCase() });
+      }
 
       function markStage(id, label) {
         var el = document.getElementById(id);
@@ -137,6 +144,7 @@
         var filled = (targetL * p) / 100;
         document.getElementById('d-pct').textContent = p + '%';
         document.getElementById('d-bar').style.width = p + '%';
+        if (disp3D && disp3D.updateState) disp3D.updateState({ percent: p, fuelType: tx.fuelType.toLowerCase() });
         document.getElementById('d-liters').textContent = filled.toFixed(2) + ' L';
         document.getElementById('st-3-badge').textContent = filled.toFixed(2) + ' / ' + targetL.toFixed(2) + ' L';
         if (p >= 10) markStage('st-2', 'Started');

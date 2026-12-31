@@ -23,7 +23,9 @@
         <p class="font-body text-body-lg text-ink-secondary">Clear separation rule: <strong>UPI offers apply ONLY to UPI payments.</strong> FASTag monthly and annual plans apply <strong>ONLY to FASTag payments.</strong> Incompatible offers are never combined.</p>
       </div>
       <div class="lg:col-span-5">
-        <img src="assets/images/promo_fastag_card.jpg" alt="AI BUNK Smart FASTag Card" class="w-full h-48 object-cover rounded-xl border border-electric-blue/30">
+        <div id="offers-hero-3d" class="stage-3d stage-3d-amber w-full h-52">
+          <div class="stage-3d-hud"><span class="stage-3d-pill" style="color:#ffd54f;border-color:rgba(255,193,7,0.45);">3D Gold Unlimited Card</span></div>
+        </div>
       </div>
     </section>
 
@@ -41,18 +43,21 @@
   <footer id="site-footer"></footer>
 
   <script src="assets/js/store.js"></script>
+  <script src="assets/js/three-scenes.js"></script>
   <script>
     (function () {
       AIBunk.initHeader('offers');
       AIBunk.initFooter();
       AIBunk.applySyncedLogos();
+      if (window.AIBunk3D) window.AIBunk3D.initOfferObject('offers-hero-3d', 'yearly');
 
       function renderOffersPage() {
         var state = AIBunk.loadState();
         var upiOffers = state.offers.filter(function (o) { return o.appliesTo === 'UPI' && o.active; });
-        document.getElementById('upi-offers-grid').innerHTML = upiOffers.length ? upiOffers.map(function (o) {
-          return '<article class="glass-card rounded-2xl p-7 border-energy-orange/45 neon-glow-orange flex flex-col md:flex-row items-start md:items-center justify-between gap-6">' +
-            '<div class="flex flex-col gap-2">' +
+        document.getElementById('upi-offers-grid').innerHTML = upiOffers.length ? upiOffers.map(function (o, i) {
+          return '<article class="glass-card rounded-2xl p-7 border-energy-orange/45 neon-glow-orange flex flex-col md:flex-row items-center justify-between gap-6">' +
+            '<div id="offer-upi-3d-' + i + '" class="stage-3d w-36 h-36 shrink-0"></div>' +
+            '<div class="flex-1 flex flex-col gap-2">' +
               '<span class="self-start px-3.5 py-1 rounded-full bg-gradient-to-r from-energy-orange to-solar-yellow text-on-energy-orange font-label text-label-sm">' + AIBunk.escapeHtml(o.badge) + ' • UPI ONLY</span>' +
               '<h3 class="font-headline text-headline-lg text-ink-primary">' + AIBunk.escapeHtml(o.title) + '</h3>' +
               '<p class="font-body text-body-lg text-ink-secondary max-w-2xl">' + AIBunk.escapeHtml(o.description) + '</p>' +
@@ -62,9 +67,10 @@
           '</article>';
         }).join('') : '<p class="glass-card rounded-xl p-6 text-ink-muted">No active UPI offers right now.</p>';
 
-        document.getElementById('fastag-offers-grid').innerHTML = state.plans.length ? state.plans.map(function (p) {
+        document.getElementById('fastag-offers-grid').innerHTML = state.plans.length ? state.plans.map(function (p, i) {
           return '<article class="glass-card rounded-2xl p-6 flex flex-col justify-between gap-5 ' + (p.unlimited ? 'border-2 border-solar-yellow/60' : 'border border-electric-blue/35') + '">' +
             '<div class="flex flex-col gap-3">' +
+              '<div id="offer-plan-3d-' + i + '" class="stage-3d ' + (p.unlimited || p.discountPerLiter >= 4 ? 'stage-3d-amber' : '') + ' w-full h-36"></div>' +
               '<span class="self-start px-3 py-1 rounded-full ' + (p.unlimited ? 'bg-warning-container text-solar-yellow' : 'bg-info-container text-electric-blue') + ' font-label text-label-sm">FASTag ONLY</span>' +
               '<h3 class="font-mono text-mono-lg text-ink-primary">' + AIBunk.escapeHtml(p.title) + '</h3>' +
               '<p class="font-headline text-headline-md ' + (p.unlimited ? 'text-solar-yellow' : 'text-neon-green') + '">' + AIBunk.escapeHtml(p.benefit) + '</p>' +
@@ -74,6 +80,14 @@
             '<a href="fastag-recharge.html?plan=' + encodeURIComponent(p.id) + '" class="w-full text-center py-2.5 rounded-full bg-gradient-to-r from-electric-blue to-neon-green text-on-electric-blue font-label text-label-lg">Activate Plan</a>' +
           '</article>';
         }).join('') : '<p class="glass-card rounded-xl p-6 text-ink-muted md:col-span-3">No FASTag plans configured yet.</p>';
+
+        if (window.AIBunk3D) {
+          upiOffers.forEach(function (o, i) { window.AIBunk3D.initOfferObject('offer-upi-3d-' + i, 'upi10'); });
+          state.plans.forEach(function (p, i) {
+            var v = p.unlimited ? 'yearly' : (Number(p.discountPerLiter) >= 4 ? 'coin4' : 'coin2');
+            window.AIBunk3D.initOfferObject('offer-plan-3d-' + i, v);
+          });
+        }
       }
 
       renderOffersPage();

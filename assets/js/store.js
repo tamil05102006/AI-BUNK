@@ -1124,7 +1124,8 @@
           '<a href="index.html" class="hover:text-rose-gold transition-colors">Splash Screen</a>' +
           '<a href="offers-rewards.html" class="hover:text-rose-gold transition-colors">Offers &amp; Terms</a>' +
           '<a href="admintamil.html" class="hover:text-rose-gold transition-colors">Admin Portal</a>' +
-          '<span class="text-rose-gold font-mono text-[11px]">Live Cloud Sync • Sample Prices Configurable</span>' +
+          '<button type="button" onclick="if(window.AIBunk3D){var on=window.AIBunk3D.toggle3D();AIBunk.showToast(on?\'3D Animations Enabled\':\'3D Reduced Motion Enabled\');}" class="fx-toggle-btn hover:text-rose-gold transition-colors">Toggle 3D FX</button>' +
+          '<span class="text-rose-gold font-mono text-[11px]">Live 3D WebGL • Cloud Synced</span>' +
         '</div>' +
       '</div>';
   }

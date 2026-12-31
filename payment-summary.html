@@ -23,6 +23,9 @@
     </section>
 
     <section class="glass-card rounded-2xl p-8 flex flex-col gap-6">
+      <div id="pay-status-3d" class="stage-3d w-full h-44">
+        <div class="stage-3d-hud"><span id="pay-3d-label" class="stage-3d-pill">3D Verification Orb</span></div>
+      </div>
       <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b border-navy-border pb-5">
         <div><dt class="text-label-sm text-ink-muted uppercase">Customer Name</dt><dd id="s-name" class="font-title text-title-lg text-ink-primary">—</dd></div>
         <div><dt class="text-label-sm text-ink-muted uppercase">Transaction ID</dt><dd id="s-txid" class="font-mono text-mono-md text-electric-blue">—</dd></div>
@@ -93,11 +96,13 @@
   <footer id="site-footer"></footer>
 
   <script src="assets/js/store.js"></script>
+  <script src="assets/js/three-scenes.js"></script>
   <script>
     (function () {
       AIBunk.initHeader('payments');
       AIBunk.initFooter();
       AIBunk.applySyncedLogos();
+      var payStatus3D = window.AIBunk3D ? window.AIBunk3D.initPaymentStatus('pay-status-3d') : null;
 
       var state = AIBunk.loadState();
       var user = AIBunk.getCurrentUser(state);
@@ -164,6 +169,9 @@
 
       function updateUI(status, text, cls) {
         pill.textContent = 'STATUS: ' + status;
+        if (payStatus3D && payStatus3D.updateState) payStatus3D.updateState({ status: status });
+        var lbl3d = document.getElementById('pay-3d-label');
+        if (lbl3d) lbl3d.textContent = status === 'SUCCESS' ? '3D Payment Verified ✓' : ('3D Status: ' + status);
         msg.textContent = text;
         msg.className = 'rounded-xl border p-4 font-label text-label-lg ' + cls;
         msg.classList.remove('hidden');

@@ -107,17 +107,22 @@
           <article class="glass-card rounded-xl p-5"><span class="text-label-sm text-ink-muted uppercase">Registered FASTags</span><p id="k-ft-reg" class="font-mono text-mono-lg text-electric-blue tabular-nums mt-1">0</p></article>
         </div>
 
-        <article class="glass-card rounded-2xl p-6 flex flex-wrap items-center gap-8">
-          <svg class="w-32 h-32 shrink-0" viewBox="0 0 100 100" aria-label="Petrol vs Diesel">
+        <article class="glass-card rounded-2xl p-6 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-headline text-headline-md text-ink-primary">3D Revenue &amp; Petrol / Diesel Sales Analytics</h2>
+            <div class="flex gap-4 font-body text-body-md">
+              <span id="k-petrol-lbl" class="text-electric-blue font-semibold">Petrol: 0 L (0%)</span>
+              <span id="k-diesel-lbl" class="text-energy-orange font-semibold">Diesel: 0 L (0%)</span>
+            </div>
+          </div>
+          <div id="admin-analytics-3d" class="stage-3d w-full h-64">
+            <div class="stage-3d-hud"><span class="stage-3d-pill"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live 3D Admin Command Center</span></div>
+          </div>
+          <svg class="hidden" viewBox="0 0 100 100" aria-hidden="true">
             <circle cx="50" cy="50" r="38" fill="none" stroke="#EAE1DC" stroke-width="14"/>
             <circle id="k-donut-diesel" cx="50" cy="50" r="38" fill="none" stroke="#E0A98F" stroke-width="14" stroke-dasharray="0 239" transform="rotate(-90 50 50)"/>
             <circle id="k-donut-petrol" cx="50" cy="50" r="38" fill="none" stroke="#1C0B14" stroke-width="14" stroke-dasharray="0 239" transform="rotate(-90 50 50)"/>
           </svg>
-          <div class="flex flex-col gap-2">
-            <h2 class="font-headline text-headline-md text-ink-primary">Petrol vs Diesel Sales Ratio</h2>
-            <p id="k-petrol-lbl" class="font-body text-body-md text-electric-blue">Petrol: 0 L (0%)</p>
-            <p id="k-diesel-lbl" class="font-body text-body-md text-energy-orange">Diesel: 0 L (0%)</p>
-          </div>
         </article>
       </section>
 
@@ -364,10 +369,12 @@
   </div>
 
   <script src="assets/js/store.js"></script>
+  <script src="assets/js/three-scenes.js"></script>
   <script>
     (function () {
       var state = AIBunk.loadState();
       AIBunk.applySyncedLogos(state);
+      var adminChart3D = null;
 
       var loginScreen = document.getElementById('admin-login-screen');
       var consoleWrap = document.getElementById('admin-console');
@@ -471,6 +478,14 @@
         document.getElementById('k-donut-petrol').setAttribute('stroke-dasharray', ((pPct / 100) * circ).toFixed(1) + ' ' + circ.toFixed(1));
         document.getElementById('k-petrol-lbl').textContent = 'Petrol: ' + pL.toFixed(1) + ' L (' + pPct + '%)';
         document.getElementById('k-diesel-lbl').textContent = 'Diesel: ' + dL.toFixed(1) + ' L (' + dPct + '%)';
+        if (window.AIBunk3D && !adminChart3D && !consoleWrap.classList.contains('hidden')) {
+          adminChart3D = window.AIBunk3D.initAnalytics3d('admin-analytics-3d', {});
+        }
+        if (adminChart3D && adminChart3D.updateState) {
+          var bars = ok.slice(0, 5).map(function (t) { return Number(t.amountPaid) || 0; });
+          while (bars.length < 5) bars.push(0);
+          adminChart3D.updateState({ petrol: pL, diesel: dL, bars: bars.reverse() });
+        }
       }
 
       /* Logo Upload */

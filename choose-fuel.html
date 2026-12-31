@@ -28,34 +28,38 @@
       </a>
     </section>
 
-    <!-- Radio Button Fuel Selection -->
+    <!-- Radio Button 3D Fuel Container Selection -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-5" role="radiogroup" aria-label="Fuel Type">
-      <label id="card-petrol" class="cursor-pointer glass-card rounded-2xl p-6 border-2 border-electric-blue flex items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
-          <input type="radio" name="fuelType" value="petrol" checked class="w-5 h-5 text-electric-blue bg-navy-deep border-navy-border focus:ring-electric-blue">
-          <div class="w-12 h-12 rounded-xl bg-info-container text-electric-blue flex items-center justify-center">
-            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">local_gas_station</span>
-          </div>
-          <div>
-            <span class="font-headline text-headline-md text-ink-primary block">PETROL</span>
-            <span class="font-body text-body-md text-ink-secondary">Sample Configurable Rate</span>
-          </div>
+      <label id="card-petrol" class="cursor-pointer glass-card rounded-2xl p-5 border-2 border-electric-blue flex flex-col gap-4 transition-all">
+        <div id="petrol-3d-box" class="stage-3d w-full h-48">
+          <div class="stage-3d-hud"><span class="stage-3d-pill">3D Petrol Tank</span></div>
         </div>
-        <span id="rate-petrol" class="font-mono text-mono-lg text-electric-blue tabular-nums">—</span>
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <input type="radio" name="fuelType" value="petrol" checked class="w-5 h-5 text-electric-blue bg-navy-deep border-navy-border focus:ring-electric-blue">
+            <div>
+              <span class="font-headline text-headline-md text-ink-primary block">PETROL</span>
+              <span class="font-body text-body-md text-ink-secondary">Sample Configurable Rate</span>
+            </div>
+          </div>
+          <span id="rate-petrol" class="font-mono text-mono-lg text-electric-blue tabular-nums">—</span>
+        </div>
       </label>
 
-      <label id="card-diesel" class="cursor-pointer glass-card rounded-2xl p-6 border border-navy-border flex items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
-          <input type="radio" name="fuelType" value="diesel" class="w-5 h-5 text-energy-orange bg-navy-deep border-navy-border focus:ring-energy-orange">
-          <div class="w-12 h-12 rounded-xl bg-warning-container text-energy-orange flex items-center justify-center">
-            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">oil_barrel</span>
-          </div>
-          <div>
-            <span class="font-headline text-headline-md text-ink-primary block">DIESEL</span>
-            <span class="font-body text-body-md text-ink-secondary">Sample Configurable Rate</span>
-          </div>
+      <label id="card-diesel" class="cursor-pointer glass-card rounded-2xl p-5 border border-navy-border flex flex-col gap-4 transition-all">
+        <div id="diesel-3d-box" class="stage-3d stage-3d-amber w-full h-48">
+          <div class="stage-3d-hud"><span class="stage-3d-pill" style="color:#ffd54f;border-color:rgba(255,193,7,0.45);">3D Diesel Tank</span></div>
         </div>
-        <span id="rate-diesel" class="font-mono text-mono-lg text-energy-orange tabular-nums">—</span>
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <input type="radio" name="fuelType" value="diesel" class="w-5 h-5 text-energy-orange bg-navy-deep border-navy-border focus:ring-energy-orange">
+            <div>
+              <span class="font-headline text-headline-md text-ink-primary block">DIESEL</span>
+              <span class="font-body text-body-md text-ink-secondary">Sample Configurable Rate</span>
+            </div>
+          </div>
+          <span id="rate-diesel" class="font-mono text-mono-lg text-energy-orange tabular-nums">—</span>
+        </div>
       </label>
     </section>
 
@@ -85,6 +89,12 @@
       </div>
 
       <aside class="lg:col-span-5 glass-card rounded-2xl p-7 border-neon-green/35 neon-glow-green flex flex-col gap-5">
+        <div id="calc-ring-3d" class="stage-3d w-full h-44">
+          <div class="stage-3d-hud items-center justify-center text-center">
+            <span class="font-label text-[10px] text-cyan-200 uppercase tracking-widest mt-10">3D Final Payable</span>
+            <p id="calc-3d-amount" class="font-mono text-[28px] font-bold text-white tabular-nums drop-shadow-lg mb-8">₹0.00</p>
+          </div>
+        </div>
         <div class="flex items-center justify-between border-b border-navy-border pb-3">
           <h2 class="font-headline text-headline-md text-ink-primary">Live Price Breakdown</h2>
           <span id="sum-fuel-badge" class="px-3 py-1 rounded-full bg-info-container text-electric-blue font-label text-label-sm">PETROL</span>
@@ -113,11 +123,17 @@
   <footer id="site-footer"></footer>
 
   <script src="assets/js/store.js"></script>
+  <script src="assets/js/three-scenes.js"></script>
   <script>
     (function () {
       AIBunk.initHeader('choose-fuel');
       AIBunk.initFooter();
       AIBunk.applySyncedLogos();
+      if (window.AIBunk3D) {
+        window.AIBunk3D.initFuelContainer('petrol-3d-box', 'petrol');
+        window.AIBunk3D.initFuelContainer('diesel-3d-box', 'diesel');
+      }
+      var calcRing3D = window.AIBunk3D ? window.AIBunk3D.initCalcRing('calc-ring-3d') : null;
 
       var state = AIBunk.loadState();
       var bunk = AIBunk.getBunkById(state, state.order.bunkId) || state.bunks[0] || null;
@@ -147,11 +163,11 @@
         var cp = document.getElementById('card-petrol');
         var cd = document.getElementById('card-diesel');
         cp.className = activeFuel === 'petrol'
-          ? 'cursor-pointer glass-card rounded-2xl p-6 border-2 border-electric-blue flex items-center justify-between gap-4'
-          : 'cursor-pointer glass-card rounded-2xl p-6 border border-navy-border flex items-center justify-between gap-4';
+          ? 'cursor-pointer glass-card rounded-2xl p-5 border-2 border-electric-blue flex flex-col gap-4 transition-all'
+          : 'cursor-pointer glass-card rounded-2xl p-5 border border-navy-border flex flex-col gap-4 transition-all';
         cd.className = activeFuel === 'diesel'
-          ? 'cursor-pointer glass-card rounded-2xl p-6 border-2 border-energy-orange flex items-center justify-between gap-4'
-          : 'cursor-pointer glass-card rounded-2xl p-6 border border-navy-border flex items-center justify-between gap-4';
+          ? 'cursor-pointer glass-card rounded-2xl p-5 border-2 border-energy-orange flex flex-col gap-4 transition-all'
+          : 'cursor-pointer glass-card rounded-2xl p-5 border border-navy-border flex flex-col gap-4 transition-all';
         var badge = document.getElementById('sum-fuel-badge');
         badge.textContent = activeFuel.toUpperCase();
         badge.className = activeFuel === 'diesel'
@@ -168,6 +184,9 @@
         document.getElementById('sum-disc-label').textContent = 'Discount (UPI ' + pct + '% preview)';
         document.getElementById('sum-disc').textContent = '- ' + AIBunk.formatINR(disc);
         document.getElementById('sum-final').textContent = AIBunk.formatINR(fin);
+        var ringAmt = document.getElementById('calc-3d-amount');
+        if (ringAmt) ringAmt.textContent = AIBunk.formatINR(fin);
+        if (calcRing3D && calcRing3D.updateState) calcRing3D.updateState({ fuelType: activeFuel, liters: liters });
         state.order.fuelType = activeFuel;
         state.order.liters = Math.max(0, Number(liters) || 0);
         AIBunk.saveState(state);

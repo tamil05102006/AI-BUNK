@@ -55,6 +55,14 @@
       </dl>
     </section>
 
+    <!-- 3D Floating FASTag Card Stage -->
+    <section id="rc-card-3d" class="stage-3d w-full h-48 sm:h-56">
+      <div class="stage-3d-hud">
+        <span class="stage-3d-pill"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>3D FASTag Card • Live Balance</span>
+        <span class="stage-3d-pill self-end">Select Plan Below</span>
+      </div>
+    </section>
+
     <!-- 3 Plans Grid -->
     <section id="plans-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"></section>
 
@@ -107,6 +115,7 @@
   <footer id="site-footer"></footer>
 
   <script src="assets/js/store.js"></script>
+  <script src="assets/js/three-scenes.js"></script>
   <script>
     (function () {
       AIBunk.initHeader('recharge');
@@ -115,6 +124,7 @@
 
       var state = AIBunk.loadState();
       var user = AIBunk.getCurrentUser(state);
+      var rcCard3D = window.AIBunk3D ? window.AIBunk3D.initPaymentFastag('rc-card-3d', {}) : null;
       var selectedPlanId = new URLSearchParams(window.location.search).get('plan') || state.plans[0].id;
 
       function getPlan(id) {
@@ -128,6 +138,13 @@
         document.getElementById('r-veh').textContent = reg ? reg.vehicleNumber : (user ? user.vehicleNumber : '—');
         document.getElementById('r-bal').textContent = user ? AIBunk.formatINR(user.fastagBalance) : '₹0.00';
         document.getElementById('rc-upi').textContent = state.fastagRechargeUpiId;
+        if (rcCard3D && rcCard3D.updateState) {
+          rcCard3D.updateState({
+            id: reg ? reg.fastagId : 'AIBFT-XXXX-XXXXXX',
+            owner: reg ? reg.ownerName : (user ? user.fullName : 'FASTAG WALLET'),
+            balance: user ? user.fastagBalance : 0
+          });
+        }
 
         var regBanner = document.getElementById('ft-reg-needed');
         var btnRc = document.getElementById('btn-recharge');

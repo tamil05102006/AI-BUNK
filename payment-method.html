@@ -54,6 +54,10 @@
             <span id="ft-plan-pill" class="px-3 py-1 rounded-full bg-navy-elevated border border-electric-blue/40 text-electric-blue font-label text-label-sm">No Plan</span>
           </header>
 
+          <div id="ft-card-3d" class="stage-3d w-full h-44">
+            <div class="stage-3d-hud"><span class="stage-3d-pill">3D FASTag Scanner</span></div>
+          </div>
+
           <div class="flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <label for="ft-card-input" class="font-label text-label-sm text-ink-secondary">Enter Your Registered FASTag ID</label>
@@ -112,6 +116,10 @@
             <span id="upi-offer-pill" class="px-3 py-1 rounded-full bg-success-container text-neon-green font-label text-label-sm">10% OFF (UPI ONLY)</span>
           </header>
 
+          <div id="upi-phone-3d" class="stage-3d stage-3d-emerald w-full h-44">
+            <div class="stage-3d-hud"><span class="stage-3d-pill" style="color:#00ff88;border-color:rgba(0,255,136,0.45);">3D QR Laser Scan</span></div>
+          </div>
+
           <!-- Bunk selector synced to registered UPI ID & Admin-uploaded QR -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label class="font-label text-label-sm text-ink-secondary">Location
@@ -160,6 +168,7 @@
   <footer id="site-footer"></footer>
 
   <script src="assets/js/store.js"></script>
+  <script src="assets/js/three-scenes.js"></script>
   <script>
     (function () {
       AIBunk.initHeader('payments');
@@ -168,6 +177,8 @@
 
       var state = AIBunk.loadState();
       var user = AIBunk.getCurrentUser(state);
+      var ftCard3D = window.AIBunk3D ? window.AIBunk3D.initPaymentFastag('ft-card-3d', {}) : null;
+      var upiPhone3D = window.AIBunk3D ? window.AIBunk3D.initPaymentUpi('upi-phone-3d', state.fastagRechargeUpiId) : null;
       if (!user) document.getElementById('login-gate-banner').classList.remove('hidden');
 
       var locSel = document.getElementById('upi-location');
@@ -258,6 +269,16 @@
         document.getElementById('ft-plan-pill').textContent = ft.activeSub ? ft.activeSub.planTitle : 'No Active Plan';
         document.getElementById('ft-name').textContent = myReg ? (myReg.ownerName + ' (' + myReg.vehicleNumber + ')') : (user ? 'FASTag Not Registered' : 'Login required');
         document.getElementById('ft-bal').textContent = user ? AIBunk.formatINR(user.fastagBalance) : '₹0.00';
+        if (ftCard3D && ftCard3D.updateState) {
+          ftCard3D.updateState({
+            id: myReg ? myReg.fastagId : 'AIBFT-XXXX-XXXXXX',
+            owner: myReg ? myReg.ownerName : (user ? user.fullName : 'FASTAG MEMBER'),
+            balance: user ? user.fastagBalance : 0
+          });
+        }
+        if (upiPhone3D && upiPhone3D.updateState && up.bunk) {
+          upiPhone3D.updateState({ upiId: up.bunk.upiId || state.fastagRechargeUpiId });
+        }
         document.getElementById('ft-not-reg-banner').classList.toggle('hidden', !user || Boolean(myReg));
         autofillBtn.classList.toggle('hidden', !myReg);
         document.getElementById('ft-orig').textContent = AIBunk.formatINR(ft.originalAmount);

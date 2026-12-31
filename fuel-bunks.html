@@ -28,6 +28,24 @@
       </span>
     </section>
 
+    <!-- Interactive 3D Map & Miniature 3D Petrol Station -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div id="map-3d-stage" class="stage-3d lg:col-span-7 h-64 sm:h-72">
+        <div class="stage-3d-hud">
+          <div class="flex items-center justify-between gap-2">
+            <span class="stage-3d-pill"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>3D Terrain Map • Anthiyur / Bhavani / Erode</span>
+          </div>
+          <span class="stage-3d-pill self-end">Click Location Card to Zoom</span>
+        </div>
+      </div>
+      <div id="station-3d-stage" class="stage-3d stage-3d-emerald lg:col-span-5 h-64 sm:h-72">
+        <div class="stage-3d-hud">
+          <span class="stage-3d-pill" style="color:#00ff88;border-color:rgba(0,255,136,0.45);">3D Miniature Station</span>
+          <span class="stage-3d-pill self-end">Live Canopy &amp; Vehicles</span>
+        </div>
+      </div>
+    </section>
+
     <!-- Location Selector Cards -->
     <section id="location-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-label="Locations"></section>
 
@@ -43,6 +61,7 @@
   <footer id="site-footer"></footer>
 
   <script src="assets/js/store.js"></script>
+  <script src="assets/js/three-scenes.js"></script>
   <script>
     (function () {
       AIBunk.initHeader('fuel-bunks');
@@ -51,6 +70,9 @@
 
       var state = AIBunk.loadState();
       var activeLoc = state.order.location || state.locations[0] || 'Anthiyur';
+      var map3D = window.AIBunk3D ? window.AIBunk3D.initLocationMap('map-3d-stage', state.locations, activeLoc) : null;
+      var selBunkInit = AIBunk.getBunkById(state, state.order.bunkId) || state.bunks[0];
+      var station3D = window.AIBunk3D ? window.AIBunk3D.initStationPreview('station-3d-stage', selBunkInit ? selBunkInit.name : 'AI BUNK') : null;
 
       function renderLocations() {
         var grid = document.getElementById('location-grid');
@@ -73,6 +95,9 @@
             activeLoc = btn.getAttribute('data-loc');
             state.order.location = activeLoc;
             AIBunk.saveState(state);
+            if (map3D && map3D.updateState) map3D.updateState({ locations: state.locations, activeLoc: activeLoc });
+            var firstB = AIBunk.getBunksByLocation(state, activeLoc)[0];
+            if (station3D && station3D.updateState && firstB) station3D.updateState({ bunkName: firstB.name });
             renderLocations();
             renderBunks();
           });

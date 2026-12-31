@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-bunk-pwa-v4';
+const CACHE_NAME = 'ai-bunk-pwa-v5';
 const CORE_ASSETS = [
   'index.html',
   'home.html',
@@ -18,6 +18,7 @@ const CORE_ASSETS = [
   'assets/css/styles.css',
   'assets/js/tailwind-config.js',
   'assets/js/store.js',
+  'assets/js/three-scenes.js',
   'manifest.json'
 ];
 

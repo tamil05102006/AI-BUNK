@@ -52,16 +52,21 @@
         </div>
 
         <div class="lg:col-span-5">
-          <div class="relative rounded-xl overflow-hidden border border-electric-blue/35 shadow-2xl">
-            <img src="assets/images/hero_fuel_station.jpg" alt="Futuristic AI BUNK Station" class="w-full h-64 lg:h-72 object-cover">
-            <div class="velvet-dark absolute bottom-3 left-3 right-3 bg-velvet-wine/88 backdrop-blur-md border border-rose-gold/35 rounded-xl px-4 py-3 flex items-center justify-between gap-2">
-              <div>
-                <span class="font-label text-[11px] text-rose-gold uppercase block">Selected Bunk</span>
-                <span id="hero-bunk-name" class="font-title text-title-md text-warm-cream">—</span>
+          <div id="hero-3d-pump" class="stage-3d relative w-full h-72 lg:h-80 shadow-2xl">
+            <div class="stage-3d-hud">
+              <div class="flex items-center justify-between gap-2">
+                <span class="stage-3d-pill"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live 3D Dispenser</span>
+                <span class="stage-3d-pill">Move Mouse</span>
               </div>
-              <div class="text-right">
-                <span class="font-label text-[11px] text-blush-pearl/80 block">Petrol (Sample)</span>
-                <span id="hero-bunk-rate" class="font-mono text-mono-md text-rose-gold tabular-nums">—</span>
+              <div class="bg-[#050C1F]/80 backdrop-blur-md border border-cyan-400/35 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-label text-[10px] text-rose-gold uppercase block">Selected Bunk</span>
+                  <span id="hero-bunk-name" class="font-title text-title-md text-warm-cream">—</span>
+                </div>
+                <div class="text-right">
+                  <span class="font-label text-[10px] text-cyan-200/80 block">Petrol (Sample)</span>
+                  <span id="hero-bunk-rate" class="font-mono text-mono-md text-emerald-300 tabular-nums">—</span>
+                </div>
               </div>
             </div>
           </div>
@@ -155,11 +160,13 @@
   <footer id="site-footer"></footer>
 
   <script src="assets/js/store.js"></script>
+  <script src="assets/js/three-scenes.js"></script>
   <script>
     (function () {
       AIBunk.initHeader('home');
       AIBunk.initFooter();
       AIBunk.applySyncedLogos();
+      var heroPump3D = window.AIBunk3D ? window.AIBunk3D.initHeroPump('hero-3d-pump', {}) : null;
 
       function renderHome() {
         var state = AIBunk.loadState();
@@ -190,6 +197,9 @@
         if (totals.bunk) {
           document.getElementById('hero-bunk-name').textContent = totals.bunk.name + ' (' + totals.bunk.location + ')';
           document.getElementById('hero-bunk-rate').textContent = AIBunk.formatINR(totals.bunk.petrolPrice) + '/L';
+          if (heroPump3D && heroPump3D.updateState) {
+            heroPump3D.updateState({ bunkName: totals.bunk.name, petrol: totals.bunk.petrolPrice, diesel: totals.bunk.dieselPrice });
+          }
         } else {
           document.getElementById('hero-bunk-name').textContent = '—';
           document.getElementById('hero-bunk-rate').textContent = '—';

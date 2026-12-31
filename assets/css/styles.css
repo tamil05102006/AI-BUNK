@@ -294,4 +294,163 @@ body.app-mode .sm\:col-span-2 {
     box-shadow: none !important;
     backdrop-filter: none !important;
   }
+  .stage-3d,
+  .fx-toggle-btn { display: none !important; }
+}
+
+/* ================= FUTURISTIC 3D WEBGL STAGES & UNIQUE PAGE TRANSITIONS ================= */
+.stage-3d {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 25%, rgba(0, 212, 255, 0.16), transparent 65%),
+    radial-gradient(ellipse 65% 55% at 80% 85%, rgba(0, 255, 136, 0.10), transparent 60%),
+    linear-gradient(155deg, #050B1C 0%, #0C1633 52%, #1C0B14 100%);
+  border: 1px solid rgba(0, 212, 255, 0.28);
+  box-shadow:
+    inset 0 0 40px rgba(0, 212, 255, 0.08),
+    0 20px 48px -18px rgba(4, 9, 22, 0.55);
+  perspective: 1200px;
+}
+
+.stage-3d-amber {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 30%, rgba(255, 193, 7, 0.18), transparent 65%),
+    radial-gradient(ellipse 65% 55% at 20% 85%, rgba(224, 169, 143, 0.15), transparent 60%),
+    linear-gradient(155deg, #0D0B18 0%, #1F1522 54%, #2B1710 100%);
+  border-color: rgba(255, 193, 7, 0.34);
+}
+
+.stage-3d-emerald {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 30%, rgba(0, 255, 136, 0.16), transparent 65%),
+    radial-gradient(ellipse 65% 55% at 80% 85%, rgba(0, 212, 255, 0.14), transparent 60%),
+    linear-gradient(155deg, #04101A 0%, #09202B 55%, #160F1D 100%);
+  border-color: rgba(0, 255, 136, 0.32);
+}
+
+.stage-3d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.stage-3d-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  z-index: 2;
+}
+
+.stage-3d-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7CEBFF;
+  background: rgba(5, 11, 28, 0.72);
+  border: 1px solid rgba(0, 212, 255, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+/* Perspective wrapper for unique 3D page transitions */
+main {
+  transform-style: preserve-3d;
+}
+
+@keyframes txZoomIn3D {
+  from { opacity: 0; transform: perspective(1200px) translateZ(-140px) scale(0.94); filter: blur(4px); }
+  to   { opacity: 1; transform: perspective(1200px) translateZ(0) scale(1); filter: blur(0); }
+}
+
+@keyframes txRotateEnergy {
+  from { opacity: 0; transform: perspective(1200px) rotateY(-14deg) translateX(26px) scale(0.96); }
+  to   { opacity: 1; transform: perspective(1200px) rotateY(0deg) translateX(0) scale(1); }
+}
+
+@keyframes txParticleGlow {
+  from { opacity: 0; transform: perspective(1200px) scale(1.06); filter: brightness(1.35) blur(3px); }
+  to   { opacity: 1; transform: perspective(1200px) scale(1); filter: brightness(1) blur(0); }
+}
+
+@keyframes txPaperReveal {
+  from { opacity: 0; transform: perspective(1200px) rotateX(18deg) translateY(-32px); transform-origin: top center; }
+  to   { opacity: 1; transform: perspective(1200px) rotateX(0deg) translateY(0); transform-origin: top center; }
+}
+
+@keyframes txCardFloat {
+  from { opacity: 0; transform: perspective(1200px) rotateX(8deg) translateY(38px) scale(0.95); }
+  to   { opacity: 1; transform: perspective(1200px) rotateX(0deg) translateY(0) scale(1); }
+}
+
+@keyframes txOutZoom {
+  to { opacity: 0; transform: perspective(1200px) scale(1.08) translateZ(80px); filter: blur(3px); }
+}
+
+@keyframes txOutRotate {
+  to { opacity: 0; transform: perspective(1200px) rotateY(14deg) translateX(-28px) scale(0.96); }
+}
+
+@keyframes txOutGlow {
+  to { opacity: 0; transform: perspective(1200px) scale(0.94); filter: brightness(1.4) blur(4px); }
+}
+
+.tx-zoom-in         { animation: txZoomIn3D 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tx-rotate-energy   { animation: txRotateEnergy 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tx-particle-glow   { animation: txParticleGlow 540ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tx-paper-reveal    { animation: txPaperReveal 580ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tx-card-float      { animation: txCardFloat 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+body.page-leaving-zoom   main { animation: txOutZoom 240ms ease-in forwards; }
+body.page-leaving-rotate main { animation: txOutRotate 240ms ease-in forwards; }
+body.page-leaving-glow   main { animation: txOutGlow 240ms ease-in forwards; }
+
+body.reduce-3d .stage-3d canvas { opacity: 0.45; }
+body.reduce-3d main { animation: none !important; }
+
+/* Animated 3D Fallback when WebGL unavailable */
+.stage-3d-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: #7CEBFF;
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 12px;
+}
+
+.stage-3d-fallback-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  border: 2px solid rgba(0, 212, 255, 0.5);
+  border-top-color: #00FF88;
+  animation: ringSpin 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-zoom-in,
+  .tx-rotate-energy,
+  .tx-particle-glow,
+  .tx-paper-reveal,
+  .tx-card-float,
+  body.page-leaving-zoom main,
+  body.page-leaving-rotate main,
+  body.page-leaving-glow main,
+  .stage-3d-fallback-ring {
+    animation: none !important;
+  }
 }
