@@ -55,7 +55,10 @@
       </dl>
     </section>
 
-    <section id="rc-card-3d" class="stage-3d w-full h-52 sm:h-60"></section>
+    <section id="rc-card-3d" class="render-3d-wrap w-full h-56 sm:h-64 max-w-xl mx-auto">
+      <img src="assets/images/3d_fastag_card.jpg" alt="FASTag card" class="render-3d-img fx-float-card-3d">
+      <div class="fx-scan-beam" aria-hidden="true"></div>
+    </section>
 
     <!-- 3 Plans Grid -->
     <section id="plans-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"></section>
@@ -118,7 +121,7 @@
 
       var state = AIBunk.loadState();
       var user = AIBunk.getCurrentUser(state);
-      var rcCard3D = window.AIBunk3D ? window.AIBunk3D.initPaymentFastag('rc-card-3d', {}) : null;
+      var rcCard3D = null;
       var selectedPlanId = new URLSearchParams(window.location.search).get('plan') || state.plans[0].id;
 
       function getPlan(id) {

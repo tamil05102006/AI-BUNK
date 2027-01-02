@@ -31,7 +31,9 @@
     <!-- Frameless 3D Fuel Containers & Central Floating Energy Ring -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center py-2" role="radiogroup" aria-label="Fuel Type">
       <label id="card-petrol" class="cursor-pointer flex flex-col items-center gap-3 p-3 rounded-2xl transition-all border-2 border-coral/60">
-        <div id="petrol-3d-box" class="stage-3d w-full h-60"></div>
+        <div id="petrol-3d-box" class="render-3d-wrap w-full h-64">
+          <img src="assets/images/3d_petrol_tank.jpg" alt="Petrol" class="render-3d-img fx-float-3d">
+        </div>
         <div class="flex items-center gap-3">
           <input type="radio" name="fuelType" value="petrol" checked class="w-4 h-4 text-coral">
           <div class="text-center">
@@ -42,7 +44,8 @@
       </label>
 
       <div class="flex flex-col items-center gap-3">
-        <div id="calc-ring-3d" class="stage-3d w-full h-60 relative">
+        <div id="calc-ring-3d" class="render-3d-wrap w-full h-64 relative">
+          <img src="assets/images/3d_energy_ring.jpg" alt="" class="render-3d-img fx-ring-spin-3d" aria-hidden="true">
           <div class="stage-3d-hud items-center justify-center text-center">
             <p id="calc-3d-amount" class="font-mono text-[32px] font-bold text-cream tabular-nums drop-shadow-xl">₹0.00</p>
             <span id="sum-fuel-badge" class="font-label text-[11px] text-coral uppercase tracking-widest mt-1">PETROL</span>
@@ -51,7 +54,9 @@
       </div>
 
       <label id="card-diesel" class="cursor-pointer flex flex-col items-center gap-3 p-3 rounded-2xl transition-all border border-transparent hover:border-cream/25">
-        <div id="diesel-3d-box" class="stage-3d w-full h-60"></div>
+        <div id="diesel-3d-box" class="render-3d-wrap w-full h-64">
+          <img src="assets/images/3d_diesel_tank.jpg" alt="Diesel" class="render-3d-img fx-float-3d" style="animation-delay:-1.8s;">
+        </div>
         <div class="flex items-center gap-3">
           <input type="radio" name="fuelType" value="diesel" class="w-4 h-4 text-coral">
           <div class="text-center">
@@ -121,11 +126,7 @@
       AIBunk.initHeader('choose-fuel');
       AIBunk.initFooter();
       AIBunk.applySyncedLogos();
-      if (window.AIBunk3D) {
-        window.AIBunk3D.initFuelContainer('petrol-3d-box', 'petrol');
-        window.AIBunk3D.initFuelContainer('diesel-3d-box', 'diesel');
-      }
-      var calcRing3D = window.AIBunk3D ? window.AIBunk3D.initCalcRing('calc-ring-3d') : null;
+      var calcRing3D = null;
 
       var state = AIBunk.loadState();
       var bunk = AIBunk.getBunkById(state, state.order.bunkId) || state.bunks[0] || null;

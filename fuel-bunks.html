@@ -28,10 +28,14 @@
       </span>
     </section>
 
-    <!-- Frameless 3D Map & Miniature 3D Petrol Station -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div id="map-3d-stage" class="stage-3d lg:col-span-7 h-64 sm:h-72"></div>
-      <div id="station-3d-stage" class="stage-3d lg:col-span-5 h-64 sm:h-72"></div>
+    <!-- Photorealistic 3D Map & Miniature Petrol Station -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div id="map-3d-stage" class="render-3d-wrap lg:col-span-6 h-64 sm:h-72">
+        <img src="assets/images/3d_map_erode.jpg" alt="Location map" class="render-3d-img render-3d-cover fx-float-3d">
+      </div>
+      <div id="station-3d-stage" class="render-3d-wrap lg:col-span-6 h-64 sm:h-72">
+        <img src="assets/images/3d_station_bunk.jpg" alt="Petrol station" class="render-3d-img render-3d-cover fx-float-3d" style="animation-delay:-2s;">
+      </div>
     </section>
 
     <!-- Location Selector Cards -->
@@ -58,9 +62,8 @@
 
       var state = AIBunk.loadState();
       var activeLoc = state.order.location || state.locations[0] || 'Anthiyur';
-      var map3D = window.AIBunk3D ? window.AIBunk3D.initLocationMap('map-3d-stage', state.locations, activeLoc) : null;
-      var selBunkInit = AIBunk.getBunkById(state, state.order.bunkId) || state.bunks[0];
-      var station3D = window.AIBunk3D ? window.AIBunk3D.initStationPreview('station-3d-stage', selBunkInit ? selBunkInit.name : 'AI BUNK') : null;
+      var map3D = null;
+      var station3D = null;
 
       function renderLocations() {
         var grid = document.getElementById('location-grid');

@@ -160,6 +160,79 @@ aside .text-solar-yellow,
   pointer-events: auto;
 }
 
+/* ================= PHOTOREALISTIC 3D RENDER SHOWCASE ================= */
+.render-3d-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  perspective: 1100px;
+}
+
+.render-3d-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(ellipse 76% 76% at 50% 50%, #000 54%, transparent 100%);
+  mask-image: radial-gradient(ellipse 76% 76% at 50% 50%, #000 54%, transparent 100%);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), filter 300ms ease;
+}
+
+.render-3d-cover {
+  object-fit: cover;
+  -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 58%, transparent 100%);
+}
+
+@keyframes float3D {
+  0%, 100% { transform: translateY(0px) rotateX(0deg) rotateY(-2deg); }
+  50%      { transform: translateY(-9px) rotateX(2deg) rotateY(2deg); }
+}
+
+@keyframes floatCard3D {
+  0%, 100% { transform: translateY(0px) rotateZ(-1deg) rotateY(-5deg); }
+  50%      { transform: translateY(-8px) rotateZ(1deg) rotateY(5deg); }
+}
+
+@keyframes ringSlowSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes cardScanBeam {
+  0%, 100% { top: 20%; opacity: 0.25; }
+  50%      { top: 76%; opacity: 0.9; }
+}
+
+.fx-float-3d      { animation: float3D 4.8s ease-in-out infinite; transform-style: preserve-3d; }
+.fx-float-card-3d { animation: floatCard3D 5.2s ease-in-out infinite; transform-style: preserve-3d; }
+.fx-ring-spin-3d  { animation: ringSlowSpin 22s linear infinite; }
+
+.render-3d-wrap:hover .render-3d-img {
+  transform: scale(1.055);
+  filter: brightness(1.08) contrast(1.04);
+}
+
+.fx-scan-beam {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #6EE7B7, #FF9E78, transparent);
+  box-shadow: 0 0 14px rgba(110, 231, 183, 0.8);
+  pointer-events: none;
+  animation: cardScanBeam 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-float-3d, .fx-float-card-3d, .fx-ring-spin-3d, .fx-scan-beam { animation: none !important; }
+}
+
 /* Hide any legacy technical HUD pills over 3D scenes */
 .stage-3d-pill {
   display: none !important;

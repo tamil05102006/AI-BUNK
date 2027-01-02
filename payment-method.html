@@ -54,7 +54,10 @@
             <span id="ft-plan-pill" class="px-3 py-1 rounded-full bg-navy-elevated border border-electric-blue/40 text-electric-blue font-label text-label-sm">No Plan</span>
           </header>
 
-          <div id="ft-card-3d" class="stage-3d w-full h-48"></div>
+          <div id="ft-card-3d" class="render-3d-wrap w-full h-52">
+            <img src="assets/images/3d_fastag_card.jpg" alt="FASTag card" class="render-3d-img fx-float-card-3d">
+            <div class="fx-scan-beam" aria-hidden="true"></div>
+          </div>
 
           <div class="flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -114,7 +117,9 @@
             <span id="upi-offer-pill" class="px-3 py-1 rounded-full bg-success-container text-neon-green font-label text-label-sm">10% OFF (UPI ONLY)</span>
           </header>
 
-          <div id="upi-phone-3d" class="stage-3d w-full h-48"></div>
+          <div id="upi-phone-3d" class="render-3d-wrap w-full h-52">
+            <img src="assets/images/3d_upi_phone.jpg" alt="UPI scan" class="render-3d-img fx-float-3d" style="animation-delay:-1.4s;">
+          </div>
 
           <!-- Bunk selector synced to registered UPI ID & Admin-uploaded QR -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -173,8 +178,8 @@
 
       var state = AIBunk.loadState();
       var user = AIBunk.getCurrentUser(state);
-      var ftCard3D = window.AIBunk3D ? window.AIBunk3D.initPaymentFastag('ft-card-3d', {}) : null;
-      var upiPhone3D = window.AIBunk3D ? window.AIBunk3D.initPaymentUpi('upi-phone-3d', state.fastagRechargeUpiId) : null;
+      var ftCard3D = null;
+      var upiPhone3D = null;
       if (!user) document.getElementById('login-gate-banner').classList.remove('hidden');
 
       var locSel = document.getElementById('upi-location');
